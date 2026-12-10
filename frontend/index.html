@@ -14,17 +14,17 @@
     <div class="brand">
       <div class="brand-mark">ET</div>
       <div>
-        <h1>EcoTacho • Control de Recolección</h1>
-        <p>Telemetría ultrasónica y optimización de recorrido por sectores</p>
+        <h1>EcoTacho • Control de Recolección Escolar</h1>
+        <p>Telemetría ultrasónica y recorrido mínimo por planta</p>
       </div>
     </div>
 
     <div class="topbar-controls">
-      <div class="spec-badge" title="Altura de montaje calibrada por hardware">
+      <div class="spec-badge" title="Sensor ultrasónico calibrado físicamente al 75%">
         <span class="status-dot"></span>
-        <span>Umbral de sensor fijo: <strong>75%</strong> (15 cm)</span>
+        <span>Umbral fijo HC-SR04: <strong>75%</strong> (15 cm)</span>
       </div>
-      <a href="/presentacion.html" class="btn btn-outline">Presentación</a>
+      <a href="presentacion.html" class="btn btn-outline">Ver Presentación</a>
       <button id="btnReset" class="btn btn-secondary">Restaurar Lecturas</button>
     </div>
   </header>
@@ -34,12 +34,12 @@
       <div class="kpi-card">
         <span class="kpi-label">TACHOS EN ALERTA (≥ 75%)</span>
         <strong id="kpiPendientes" class="kpi-value text-danger">0</strong>
-        <small id="kpiTotal">de 43 nodos monitoreados</small>
+        <small id="kpiTotal">PB: 0 alertas • 1P: 0 alertas</small>
       </div>
       <div class="kpi-card">
-        <span class="kpi-label">RECORRIDO MÍNIMO CALCULADO</span>
+        <span class="kpi-label">RECORRIDO MÍNIMO TOTAL</span>
         <strong id="kpiDistancia" class="kpi-value text-primary">0 m</strong>
-        <small id="kpiTiempo">~0 min estimados de caminata</small>
+        <small id="kpiTiempo">~0 min estimados (PB + 1P)</small>
       </div>
       <div class="kpi-card">
         <span class="kpi-label">SECTORES OMITIDOS</span>
@@ -61,13 +61,17 @@
       <div class="card map-panel">
         <div class="panel-header">
           <div class="floor-tabs">
-            <button class="tab-btn active" data-piso="PB">Planta Baja (PB)</button>
-            <button class="tab-btn" data-piso="1P">Primer Piso (1P)</button>
+            <button class="tab-btn active" data-piso="PB">
+              Planta Baja (PB) <span id="badgeCountPB" class="tab-count">0</span>
+            </button>
+            <button class="tab-btn" data-piso="1P">
+              Primer Piso (1P) <span id="badgeCount1P" class="tab-count">0</span>
+            </button>
           </div>
 
           <div class="view-tabs">
-            <button class="view-btn active" data-vista="plano">Plano Arquitectónico</button>
-            <button class="view-btn" data-vista="tabla">Registros BD</button>
+            <button class="view-btn active" data-vista="plano">Plano de Planta</button>
+            <button class="view-btn" data-vista="tabla">Base de Datos (43)</button>
           </div>
         </div>
 
@@ -83,11 +87,11 @@
             <thead>
               <tr>
                 <th>id</th>
+                <th>piso</th>
+                <th>pasillo</th>
+                <th>aula</th>
                 <th>color</th>
                 <th>nivel</th>
-                <th>aula</th>
-                <th>pasillo</th>
-                <th>piso</th>
                 <th>estado</th>
               </tr>
             </thead>
@@ -116,8 +120,8 @@
           </div>
 
           <div class="calibration-note">
-            <span>Calibración física HC-SR04:</span>
-            <strong>Disparo fijo al 75% (altura 60 cm)</strong>
+            <span>Calibración física fija:</span>
+            <strong>Disparo al 75% (60 cm)</strong>
           </div>
 
           <button id="btnVaciarTacho" class="btn btn-success full-width">
@@ -127,10 +131,10 @@
 
         <div class="card route-card">
           <div class="card-title-row">
-            <h2>Secuencia de Recolección</h2>
-            <span class="badge-live">ÓPTIMA</span>
+            <h2 id="tituloRutaPiso">Recorrido • Planta Baja (PB)</h2>
+            <span class="badge-live">RUTA MÍNIMA</span>
           </div>
-          <p class="route-hint">Acceso a cada peine exclusivamente desde el Hall principal:</p>
+          <p class="route-hint">Circulación por el Hall central hacia cada peine activo:</p>
           <ol id="listaParadas" class="route-steps"></ol>
         </div>
       </aside>

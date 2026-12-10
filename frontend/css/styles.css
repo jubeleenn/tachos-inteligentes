@@ -6,23 +6,22 @@
   --border-strong: #374663;
   --text: #f1f5f9;
   --text-muted: #94a3b8;
-  --primary: #3b82f6;
-  --primary-glow: rgba(59, 130, 246, 0.28);
+  --primary: #38bdf8;
+  --primary-solid: #0284c7;
   --danger: #ef4444;
   --success: #10b981;
 
-  /* Colores oficiales de los Peines adaptados a modo oscuro serio */
   --peine1: #f97316;
-  --peine1-bg: rgba(249, 115, 22, 0.08);
-  --peine1-border: rgba(249, 115, 22, 0.45);
+  --peine1-bg: rgba(249, 115, 22, 0.07);
+  --peine1-border: rgba(249, 115, 22, 0.42);
 
   --peine2: #10b981;
-  --peine2-bg: rgba(16, 185, 129, 0.08);
-  --peine2-border: rgba(16, 185, 129, 0.45);
+  --peine2-bg: rgba(16, 185, 129, 0.07);
+  --peine2-border: rgba(16, 185, 129, 0.42);
 
   --peine3: #eab308;
-  --peine3-bg: rgba(234, 179, 8, 0.08);
-  --peine3-border: rgba(234, 179, 8, 0.45);
+  --peine3-bg: rgba(234, 179, 8, 0.07);
+  --peine3-border: rgba(234, 179, 8, 0.42);
 
   --neutro: #64748b;
   --neutro-bg: rgba(148, 163, 184, 0.08);
@@ -77,7 +76,6 @@ body {
 .brand h1 {
   font-size: 1.05rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
 }
 
 .brand p {
@@ -135,19 +133,17 @@ body {
   color: var(--text);
 }
 
-.btn-secondary:hover {
-  background: #233047;
-}
+.btn-secondary:hover { background: #233047; }
 
 .btn-outline {
-  background: transparent;
-  border-color: var(--border-strong);
-  color: var(--text-muted);
+  background: rgba(56, 189, 248, 0.08);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
 }
 
 .btn-outline:hover {
-  color: var(--text);
-  border-color: var(--text-muted);
+  background: rgba(56, 189, 248, 0.16);
+  color: #ffffff;
 }
 
 .btn-success {
@@ -155,16 +151,12 @@ body {
   color: #ffffff;
 }
 
-.btn-success:hover {
-  background: #047857;
-}
+.btn-success:hover { background: #047857; }
 
-.full-width {
-  width: 100%;
-}
+.full-width { width: 100%; }
 
 .dashboard {
-  max-width: 1460px;
+  max-width: 1480px;
   margin: 0 auto;
   padding: 22px 28px;
 }
@@ -205,7 +197,7 @@ body {
 }
 
 .text-danger { color: #f87171; }
-.text-primary { color: #60a5fa; }
+.text-primary { color: #38bdf8; }
 .text-success { color: #34d399; }
 
 .legend-pills {
@@ -229,15 +221,13 @@ body {
 
 .workspace {
   display: grid;
-  grid-template-columns: 1fr 365px;
+  grid-template-columns: 1fr 370px;
   gap: 20px;
   align-items: start;
 }
 
-@media (max-width: 1100px) {
-  .workspace {
-    grid-template-columns: 1fr;
-  }
+@media (max-width: 1120px) {
+  .workspace { grid-template-columns: 1fr; }
 }
 
 .card {
@@ -274,6 +264,9 @@ body {
   font-size: 0.82rem;
   color: var(--text-muted);
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .tab-btn.active, .view-btn.active {
@@ -282,21 +275,30 @@ body {
   border: 1px solid var(--border-strong);
 }
 
-/* Plano Arquitectónico Oscuro con acceso directo desde Hall hacia Peines */
+.tab-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: rgba(239, 68, 68, 0.18);
+  color: #f87171;
+}
+
+/* Plano Arquitectónico con pasillos de circulación limpios */
 .blueprint-wrapper {
   overflow-x: auto;
 }
 
 .school-blueprint {
   position: relative;
-  min-width: 800px;
+  min-width: 840px;
   background: #0b111e;
   border: 1px solid var(--border-strong);
   border-radius: 12px;
   padding: 18px;
   background-image:
-    linear-gradient(to right, rgba(38, 50, 72, 0.35) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(38, 50, 72, 0.35) 1px, transparent 1px);
+    linear-gradient(to right, rgba(38, 50, 72, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(38, 50, 72, 0.28) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
@@ -306,27 +308,41 @@ body {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 5;
+  z-index: 6;
 }
 
-/* Hall superior conectado directamente por abajo a los pasillos */
+/* Hall superior con carril de circulación dedicado abajo */
 .hall-zone {
   background: var(--surface-elevated);
   border: 1px solid var(--border-strong);
   border-bottom: none;
   border-radius: 10px 10px 0 0;
-  padding: 14px 18px 18px 18px;
+  padding: 12px 18px 28px 18px;
   position: relative;
 }
 
 .zone-title {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--text-muted);
   margin-bottom: 12px;
   display: flex;
   justify-content: space-between;
+  align-items: center;
+}
+
+.start-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  padding: 3px 10px;
+  border-radius: 99px;
 }
 
 .hall-bins {
@@ -336,13 +352,11 @@ body {
   gap: 16px;
 }
 
-/* Conectores visuales abiertos entre el Hall y cada sector inferior */
 .corridor-connectors {
   display: grid;
   grid-template-columns: 165px 1fr 1fr 1fr;
   gap: 16px;
   height: 22px;
-  margin-bottom: 0;
 }
 
 .connector-throat {
@@ -352,9 +366,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: var(--text-muted);
 }
 
@@ -384,7 +398,7 @@ body {
 .stairs-badge {
   background: var(--surface-elevated);
   border: 1px solid var(--border);
-  color: var(--text-muted);
+  color: #7dd3fc;
   font-size: 0.72rem;
   font-weight: 600;
   padding: 6px 8px;
@@ -404,18 +418,19 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
 }
 
-/* Columnas de Peines 1, 2 y 3 abiertas arriba hacia el Hall */
+/* Peines con carril lateral dedicado a la derecha para la línea de ruta */
 .peine-column {
   border-radius: 0 0 10px 10px;
-  padding: 12px;
+  padding: 12px 24px 12px 12px;
   border: 1px solid var(--border-strong);
   border-top: none;
   display: flex;
   flex-direction: column;
   gap: 9px;
+  position: relative;
 }
 
 .peine-naranja { border-color: var(--peine1-border); background: var(--peine1-bg); }
@@ -427,7 +442,7 @@ body {
   justify-content: space-between;
   align-items: center;
   font-weight: 700;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   padding-bottom: 4px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -437,19 +452,20 @@ body {
   grid-template-columns: 1fr auto;
   align-items: center;
   gap: 8px;
-  background: rgba(17, 24, 39, 0.85);
+  background: rgba(17, 24, 39, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 8px;
   padding: 6px 9px;
+  position: relative;
+  z-index: 8;
 }
 
 .classroom-label {
-  font-size: 0.78rem;
+  font-size: 0.77rem;
   font-weight: 600;
   color: #cbd5e1;
 }
 
-/* Nodo de cada tacho */
 .bin-node {
   position: relative;
   z-index: 10;
@@ -461,13 +477,14 @@ body {
   background: #131c2e;
   border: 1px solid var(--border-strong);
   cursor: pointer;
-  transition: border-color 0.15s ease, transform 0.12s ease;
-  min-width: 94px;
+  transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  min-width: 92px;
 }
 
-.bin-node:hover {
+.bin-node:hover, .bin-node.highlighted {
   transform: translateY(-1px);
-  border-color: var(--text-muted);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
 }
 
 .bin-node.selected {
@@ -477,8 +494,8 @@ body {
 
 .bin-node.is-full {
   border-color: var(--danger);
-  background: rgba(239, 68, 68, 0.16);
-  box-shadow: 0 0 12px rgba(239, 68, 68, 0.25);
+  background: #23131b;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.22);
 }
 
 .bin-dot {
@@ -524,14 +541,15 @@ body {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--primary);
+  background: var(--primary-solid);
+  border: 1.5px solid #bae6fd;
   color: #ffffff;
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.68rem;
   font-weight: 700;
   display: grid;
   place-items: center;
-  box-shadow: 0 0 10px var(--primary-glow);
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.55);
 }
 
 /* Panel derecho */
@@ -556,7 +574,7 @@ body {
 .badge-id {
   background: var(--surface-elevated);
   border: 1px solid var(--border-strong);
-  color: #60a5fa;
+  color: #38bdf8;
   font-family: 'JetBrains Mono', monospace;
   font-weight: 700;
   font-size: 0.78rem;
@@ -565,11 +583,11 @@ body {
 }
 
 .badge-live {
-  background: rgba(16, 185, 129, 0.15);
-  border: 1px solid rgba(16, 185, 129, 0.35);
-  color: #34d399;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
   font-weight: 700;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   padding: 2px 8px;
   border-radius: 6px;
   letter-spacing: 0.04em;
@@ -620,16 +638,14 @@ body {
   margin-bottom: 14px;
 }
 
-.calibration-note strong {
-  color: var(--text);
-}
+.calibration-note strong { color: var(--text); }
 
 .route-steps {
   list-style: none;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 390px;
+  max-height: 410px;
   overflow-y: auto;
 }
 
@@ -642,17 +658,19 @@ body {
   background: var(--bg);
   border: 1px solid var(--border);
   cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .step-item:hover {
   border-color: var(--primary);
+  background: var(--surface-elevated);
 }
 
 .step-num {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--primary);
+  background: var(--primary-solid);
   color: #ffffff;
   font-family: 'JetBrains Mono', monospace;
   font-weight: 700;
@@ -662,9 +680,7 @@ body {
   flex-shrink: 0;
 }
 
-.step-details {
-  flex: 1;
-}
+.step-details { flex: 1; }
 
 .step-details strong {
   display: block;
@@ -685,9 +701,7 @@ body {
 
 .hidden { display: none; }
 
-.table-wrapper {
-  overflow-x: auto;
-}
+.table-wrapper { overflow-x: auto; }
 
 .db-table {
   width: 100%;

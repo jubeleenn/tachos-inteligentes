@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presentación | EcoTacho Escolar</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #111827;
+      --elevated: #182234;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --orange: #f97316;
+      --green: #10b981;
+      --yellow: #eab308;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .deck {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1060px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px 48px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+      animation: fadeIn 0.22s ease;
+    }
+    .slide.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .tag {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 12px;
+      border-radius: 99px;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+    h1 { font-size: 2.45rem; font-weight: 800; line-height: 1.15; margin-bottom: 14px; }
+    h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 18px; }
+    p.lead { font-size: 1.08rem; color: var(--muted); line-height: 1.6; margin-bottom: 22px; }
+    ul { list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 1rem; }
+    li { background: var(--elevated); border: 1px solid var(--border); padding: 13px 16px; border-radius: 12px; line-height: 1.5; }
+    li strong { color: #7dd3fc; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+    .box { background: var(--elevated); border: 1px solid var(--border); padding: 18px; border-radius: 14px; }
+    .box h3 { font-size: 1rem; margin-bottom: 8px; }
+    pre {
+      font-family: 'JetBrains Mono', monospace;
+      background: #070a12;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+    .kw { color: #c084fc; }
+    .fn { color: #38bdf8; }
+    .str { color: #34d399; }
+    .cm { color: #64748b; }
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 32px;
+      background: #070a12;
+      border-top: 1px solid var(--border);
+    }
+    .btn {
+      background: #0284c7;
+      color: white;
+      border: 1px solid transparent;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 0.85rem;
+    }
+    .btn-ghost { background: var(--elevated); border-color: var(--border); color: var(--text); }
+    .counter { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <main class="deck">
+    <section class="slide active">
+      <span class="tag">Proyecto Tecnológico Escolar</span>
+      <h1>EcoTacho • Gestión Inteligente de Residuos</h1>
+      <p class="lead">Monitoreo en tiempo real mediante sensores ultrasónicos calibrados al 75% y cálculo de recorrido mínimo para Planta Baja (PB) y Primer Piso (1P).</p>
+      <div class="grid-3">
+        <div class="box"><h3 style="color:var(--orange)">Peine 1 • Naranja</h3><p style="color:var(--muted);font-size:0.88rem">Acceso desde Hall • 1 tacho de pasillo + 5 aulas por piso</p></div>
+        <div class="box"><h3 style="color:var(--green)">Peine 2 • Verde</h3><p style="color:var(--muted);font-size:0.88rem">Acceso desde Hall • 1 tacho de pasillo + 5 aulas por piso</p></div>
+        <div class="box"><h3 style="color:var(--yellow)">Peine 3 • Amarillo</h3><p style="color:var(--muted);font-size:0.88rem">Acceso desde Hall • 1 tacho de pasillo + 5 aulas por piso</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="tag">1. ¿Qué hicimos?</span>
+      <h2>Sistema IoT + Web de optimización de rutas</h2>
+      <ul>
+        <li><strong>Sensado ultrasónico fijo:</strong> Instalamos sensores <code>HC-SR04</code> calibrados físicamente al <strong>75% de capacidad</strong> (15 cm desde la tapa) en los 43 tachos del colegio.</li>
+        <li><strong>Cálculo de ruta mínima:</strong> El backend filtra únicamente los tachos que alcanzaron el umbral de alerta y ordena las paradas para minimizar la distancia caminada.</li>
+        <li><strong>Visualización por plantas:</strong> Interfaz separada en <strong>Planta Baja (PB)</strong> y <strong>Primer Piso (1P)</strong> mostrando el recorrido limpio por el Hall hacia cada peine activo.</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <span class="tag">2. ¿Dónde se implementa?</span>
+      <h2>Mapeo arquitectónico real (43 nodos)</h2>
+      <div class="grid-3">
+        <div class="box">
+          <h3>Hall Principal (PB y 1P)</h3>
+          <p style="color:var(--muted);font-size:0.9rem">Eje central de circulación con 3 tachos por piso y acceso directo hacia la entrada de cada peine.</p>
+        </div>
+        <div class="box">
+          <h3>Gimnasio y Escalera</h3>
+          <p style="color:var(--muted);font-size:0.9rem">Tacho dedicado en el Gimnasio de Planta Baja y escalera oeste que conecta PB con Primer Piso.</p>
+        </div>
+        <div class="box">
+          <h3>Peines 1, 2 y 3 (PB y 1P)</h3>
+          <p style="color:var(--muted);font-size:0.9rem">6 tachos por peine en cada planta: 1 en el acceso del pasillo y 1 dentro de cada una de las 5 aulas.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="tag">3. ¿Cómo lo hicimos?</span>
+      <h2>Arquitectura Full-Stack y Base de Datos</h2>
+      <ul>
+        <li><strong>Hardware (ESP32 + HC-SR04):</strong> Mide la distancia libre hasta los residuos y reporta vía HTTP <code>POST /api/sensores/lectura</code>.</li>
+        <li><strong>Base de Datos:</strong> Estructura normalizada con los campos <code>id</code>, <code>color</code>, <code>nivel</code>, <code>aula</code>, <code>pasillo</code> y <code>piso</code>.</li>
+        <li><strong>Backend (Node.js + Express):</strong> Calcula la ruta mínima (Vecino Más Cercano + 2-opt) modelando el paso obligatorio por el Hall y la escalera.</li>
+        <li><strong>Frontend (HTML / CSS / JS + SVG):</strong> Renderiza el plano interactivo por planta y traza el recorrido por los pasillos sin obstruir las aulas.</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <span class="tag">Código I • Telemetría de Hardware</span>
+      <h2>Procesamiento de lectura ultrasónica</h2>
+      <p style="color:var(--muted)">Endpoint <code>POST /api/sensores/lectura</code> en <code>backend/routes/tachosRoutes.js</code>:</p>
+      <pre><span class="kw">const</span> UMBRAL_FIJO = 75; <span class="cm">// Calibración física del sensor a 15 cm de la tapa</span>
+
+router.<span class="fn">post</span>(<span class="str">'/sensores/lectura'</span>, (req, res) => {
+  <span class="kw">const</span> { id, distancia_cm, altura_tacho_cm = 60 } = req.body;
+  <span class="kw">const</span> dist = Math.<span class="fn">max</span>(0, Math.<span class="fn">min</span>(altura_tacho_cm, <span class="fn">Number</span>(distancia_cm)));
+  <span class="kw">const</span> porcentajeLlenado = Math.<span class="fn">round</span>(((altura_tacho_cm - dist) / altura_tacho_cm) * 100);
+
+  <span class="kw">const</span> actualizado = db.<span class="fn">updateTachoNivel</span>(id, porcentajeLlenado);
+  res.<span class="fn">json</span>({ mensaje: <span class="str">'Lectura procesada'</span>, umbral_hardware: UMBRAL_FIJO, tacho: actualizado });
+});</pre>
+    </section>
+
+    <section class="slide">
+      <span class="tag">Código II • Motor de Ruta Mínima</span>
+      <h2>Circulación obligatoria vía Hall y Escalera</h2>
+      <p style="color:var(--muted)">En <code>backend/services/routeOptimizer.js</code> calculamos distancias reales respetando las paredes:</p>
+      <pre><span class="kw">function</span> <span class="fn">distanciaCaminando</span>(a, b) {
+  <span class="kw">const</span> ESCALERA = { x: 8, y: 4 };
+  <span class="kw">if</span> (a.piso !== b.piso) {
+    <span class="kw">return</span> <span class="fn">distanciaMismoPiso</span>(a.coords, ESCALERA) + 12 + <span class="fn">distanciaMismoPiso</span>(ESCALERA, b.coords);
+  }
+  <span class="kw">return</span> <span class="fn">distanciaMismoPiso</span>(a.coords, b.coords, a.pasillo === b.pasillo);
+}
+
+<span class="kw">function</span> <span class="fn">distanciaMismoPiso</span>(c1, c2, mismoPasillo = <span class="kw">false</span>) {
+  <span class="kw">const</span> HALL_Y = 4;
+  <span class="kw">if</span> (mismoPasillo || (c1.y &lt;= 6 &amp;&amp; c2.y &lt;= 6)) <span class="kw">return</span> Math.<span class="fn">abs</span>(c1.x - c2.x) + Math.<span class="fn">abs</span>(c1.y - c2.y);
+  <span class="kw">return</span> (c1.y - HALL_Y) + Math.<span class="fn">abs</span>(c1.x - c2.x) + (c2.y - HALL_Y);
+}</pre>
+    </section>
+
+    <section class="slide">
+      <span class="tag">4. ¿Cuándo? y 5. ¿Por qué?</span>
+      <h2>Operación continua e impacto en el colegio</h2>
+      <ul>
+        <li><strong>¿Cuándo funciona?</strong> Durante toda la jornada escolar en tiempo real, recalculando el recorrido tras los recreos, cambios de turno o al registrar el vaciado (<code>0%</code>) de un tacho.</li>
+        <li><strong>¿Por qué esta solución?</strong> Evita recorrer pasillos completos cuyos tachos siguen vacíos, reduce el esfuerzo físico del personal de limpieza y previene desbordes de basura en aulas y pasillos.</li>
+      </ul>
+      <div style="margin-top:22px">
+        <a href="index.html" class="btn">Abrir Aplicación en Vivo →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="controls">
+    <button class="btn btn-ghost" id="prevBtn">← Anterior</button>
+    <span class="counter" id="slideCounter">Diapositiva 1 de 7</span>
+    <div style="display:flex;gap:10px">
+      <a href="index.html" class="btn btn-ghost">Volver a la App</a>
+      <button class="btn" id="nextBtn">Siguiente →</button>
+    </div>
+  </footer>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    let current = 0;
+    function showSlide(idx) {
+      current = (idx + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      document.getElementById('slideCounter').textContent = `Diapositiva ${current + 1} de ${slides.length}`;
+    }
+    document.getElementById('prevBtn').addEventListener('click', () => showSlide(current - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => showSlide(current + 1));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') showSlide(current + 1);
+      if (e.key === 'ArrowLeft') showSlide(current - 1);
+    });
+  </script>
+</body>
+</html>
