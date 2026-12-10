@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoTacho | Gestión Inteligente de Limpieza Escolar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">♻️</div>
+      <div>
+        <h1>EcoTacho Escolar</h1>
+        <p>Monitoreo por ultrasonido y ruta mínima de recolección</p>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="threshold-box">
+        <label for="umbralInput">Alerta de llenado:</label>
+        <input type="range" id="umbralInput" min="50" max="95" step="5" value="75" />
+        <span id="umbralValor" class="badge-umbral">75%</span>
+      </div>
+      <button id="btnReset" class="btn btn-secondary" title="Restaurar niveles de prueba">
+        Restaurar Demo
+      </button>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Tachos a vaciar</span>
+        <strong id="kpiPendientes" class="kpi-value text-danger">0</strong>
+        <small id="kpiTotal">de 43 sensores activos</small>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Recorrido mínimo</span>
+        <strong id="kpiDistancia" class="kpi-value text-primary">0 m</strong>
+        <small id="kpiTiempo">~0 min estimados</small>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Pasillos evitados</span>
+        <strong id="kpiAhorro" class="kpi-value text-success">0 sectores</strong>
+        <small>Sin necesidad de revisión</small>
+      </div>
+      <div class="kpi-card legend-card">
+        <span class="kpi-label">Código de sectores</span>
+        <div class="legend-pills">
+          <span class="pill pill-naranja">Peine 1</span>
+          <span class="pill pill-verde">Peine 2</span>
+          <span class="pill pill-amarillo">Peine 3</span>
+          <span class="pill pill-neutro">Hall / Gym</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="card map-panel">
+        <div class="panel-header">
+          <div class="floor-tabs">
+            <button class="tab-btn active" data-piso="PB">Planta Baja (PB)</button>
+            <button class="tab-btn" data-piso="1P">Primer Piso (1P)</button>
+          </div>
+
+          <div class="view-tabs">
+            <button class="view-btn active" data-vista="plano">Plano Visual</button>
+            <button class="view-btn" data-vista="tabla">Base de Datos</button>
+          </div>
+        </div>
+
+        <div id="vistaPlano" class="blueprint-wrapper">
+          <div id="planoEdificio" class="school-blueprint">
+            <svg id="rutaSvg" class="route-overlay"></svg>
+            <div id="planoContenido"></div>
+          </div>
+        </div>
+
+        <div id="vistaTabla" class="table-wrapper hidden">
+          <table class="db-table">
+            <thead>
+              <tr>
+                <th>id</th>
+                <th>color</th>
+                <th>nivel</th>
+                <th>aula</th>
+                <th>pasillo</th>
+                <th>piso</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="tablaBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="card sensor-card">
+          <div class="card-title-row">
+            <h2>Detalle / Simulador HC-SR04</h2>
+            <span id="selectedIdBadge" class="badge-id">Tacho #01</span>
+          </div>
+          <p id="selectedLocation" class="selected-sub">Hall Izquierda • Planta Baja</p>
+
+          <div class="sensor-readout">
+            <div>
+              <span class="mini-label">Nivel calculado</span>
+              <strong id="selectedNivel" class="big-percent">85%</strong>
+            </div>
+            <div>
+              <span class="mini-label">Distancia sensor</span>
+              <strong id="selectedDistancia" class="big-cm">9 cm</strong>
+            </div>
+          </div>
+
+          <label for="sliderNivel" class="slider-label">Simular carga del tacho:</label>
+          <input type="range" id="sliderNivel" min="0" max="100" value="85" />
+
+          <div class="sensor-actions">
+            <button id="btnVaciarTacho" class="btn btn-success">Marcar Vaciado (0%)</button>
+            <button id="btnLlenarTacho" class="btn btn-warning">Simular Lleno (95%)</button>
+          </div>
+        </div>
+
+        <div class="card route-card">
+          <div class="card-title-row">
+            <h2>Ruta Mínima Sugerida</h2>
+            <span class="badge-live">En vivo</span>
+          </div>
+          <p class="route-hint">Orden óptimo partiendo desde el Cuarto de Limpieza (Hall PB):</p>
+          <ol id="listaParadas" class="route-steps"></ol>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/mapRenderer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

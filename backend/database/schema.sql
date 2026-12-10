@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS tachos (
+    id INT PRIMARY KEY,
+    color VARCHAR(20) NOT NULL,
+    nivel INT NOT NULL DEFAULT 0,
+    aula VARCHAR(50) NOT NULL,
+    pasillo VARCHAR(30) NOT NULL,
+    piso VARCHAR(10) NOT NULL
+);
