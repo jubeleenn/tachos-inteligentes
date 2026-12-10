@@ -3,53 +3,51 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EcoTacho | Gestión Inteligente de Limpieza Escolar</title>
+  <title>EcoTacho | Sistema de Monitoreo y Ruta Mínima</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-logo">♻️</div>
+      <div class="brand-mark">ET</div>
       <div>
-        <h1>EcoTacho Escolar</h1>
-        <p>Monitoreo por ultrasonido y ruta mínima de recolección</p>
+        <h1>EcoTacho • Control de Recolección</h1>
+        <p>Telemetría ultrasónica y optimización de recorrido por sectores</p>
       </div>
     </div>
 
     <div class="topbar-controls">
-      <div class="threshold-box">
-        <label for="umbralInput">Alerta de llenado:</label>
-        <input type="range" id="umbralInput" min="50" max="95" step="5" value="75" />
-        <span id="umbralValor" class="badge-umbral">75%</span>
+      <div class="spec-badge" title="Altura de montaje calibrada por hardware">
+        <span class="status-dot"></span>
+        <span>Umbral de sensor fijo: <strong>75%</strong> (15 cm)</span>
       </div>
-      <button id="btnReset" class="btn btn-secondary" title="Restaurar niveles de prueba">
-        Restaurar Demo
-      </button>
+      <a href="/presentacion.html" class="btn btn-outline">Presentación</a>
+      <button id="btnReset" class="btn btn-secondary">Restaurar Lecturas</button>
     </div>
   </header>
 
   <main class="dashboard">
     <section class="kpi-grid">
       <div class="kpi-card">
-        <span class="kpi-label">Tachos a vaciar</span>
+        <span class="kpi-label">TACHOS EN ALERTA (≥ 75%)</span>
         <strong id="kpiPendientes" class="kpi-value text-danger">0</strong>
-        <small id="kpiTotal">de 43 sensores activos</small>
+        <small id="kpiTotal">de 43 nodos monitoreados</small>
       </div>
       <div class="kpi-card">
-        <span class="kpi-label">Recorrido mínimo</span>
+        <span class="kpi-label">RECORRIDO MÍNIMO CALCULADO</span>
         <strong id="kpiDistancia" class="kpi-value text-primary">0 m</strong>
-        <small id="kpiTiempo">~0 min estimados</small>
+        <small id="kpiTiempo">~0 min estimados de caminata</small>
       </div>
       <div class="kpi-card">
-        <span class="kpi-label">Pasillos evitados</span>
+        <span class="kpi-label">SECTORES OMITIDOS</span>
         <strong id="kpiAhorro" class="kpi-value text-success">0 sectores</strong>
-        <small>Sin necesidad de revisión</small>
+        <small>Sin requerimiento de vaciado</small>
       </div>
-      <div class="kpi-card legend-card">
-        <span class="kpi-label">Código de sectores</span>
+      <div class="kpi-card">
+        <span class="kpi-label">IDENTIFICACIÓN DE SECTORES</span>
         <div class="legend-pills">
           <span class="pill pill-naranja">Peine 1</span>
           <span class="pill pill-verde">Peine 2</span>
@@ -68,8 +66,8 @@
           </div>
 
           <div class="view-tabs">
-            <button class="view-btn active" data-vista="plano">Plano Visual</button>
-            <button class="view-btn" data-vista="tabla">Base de Datos</button>
+            <button class="view-btn active" data-vista="plano">Plano Arquitectónico</button>
+            <button class="view-btn" data-vista="tabla">Registros BD</button>
           </div>
         </div>
 
@@ -90,7 +88,7 @@
                 <th>aula</th>
                 <th>pasillo</th>
                 <th>piso</th>
-                <th>Estado</th>
+                <th>estado</th>
               </tr>
             </thead>
             <tbody id="tablaBody"></tbody>
@@ -101,37 +99,38 @@
       <aside class="side-panel">
         <div class="card sensor-card">
           <div class="card-title-row">
-            <h2>Detalle / Simulador HC-SR04</h2>
-            <span id="selectedIdBadge" class="badge-id">Tacho #01</span>
+            <h2>Telemetría del Nodo</h2>
+            <span id="selectedIdBadge" class="badge-id">#01</span>
           </div>
           <p id="selectedLocation" class="selected-sub">Hall Izquierda • Planta Baja</p>
 
           <div class="sensor-readout">
             <div>
-              <span class="mini-label">Nivel calculado</span>
+              <span class="mini-label">OCUPACIÓN ACTUAL</span>
               <strong id="selectedNivel" class="big-percent">85%</strong>
             </div>
             <div>
-              <span class="mini-label">Distancia sensor</span>
+              <span class="mini-label">DISTANCIA TAPA</span>
               <strong id="selectedDistancia" class="big-cm">9 cm</strong>
             </div>
           </div>
 
-          <label for="sliderNivel" class="slider-label">Simular carga del tacho:</label>
-          <input type="range" id="sliderNivel" min="0" max="100" value="85" />
-
-          <div class="sensor-actions">
-            <button id="btnVaciarTacho" class="btn btn-success">Marcar Vaciado (0%)</button>
-            <button id="btnLlenarTacho" class="btn btn-warning">Simular Lleno (95%)</button>
+          <div class="calibration-note">
+            <span>Calibración física HC-SR04:</span>
+            <strong>Disparo fijo al 75% (altura 60 cm)</strong>
           </div>
+
+          <button id="btnVaciarTacho" class="btn btn-success full-width">
+            Registrar Vaciado (0%)
+          </button>
         </div>
 
         <div class="card route-card">
           <div class="card-title-row">
-            <h2>Ruta Mínima Sugerida</h2>
-            <span class="badge-live">En vivo</span>
+            <h2>Secuencia de Recolección</h2>
+            <span class="badge-live">ÓPTIMA</span>
           </div>
-          <p class="route-hint">Orden óptimo partiendo desde el Cuarto de Limpieza (Hall PB):</p>
+          <p class="route-hint">Acceso a cada peine exclusivamente desde el Hall principal:</p>
           <ol id="listaParadas" class="route-steps"></ol>
         </div>
       </aside>

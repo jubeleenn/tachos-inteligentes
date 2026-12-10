@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../database/db');
-const { calcularRutaMinima } = require('../services/routeOptimizer');
+const { calcularRutaMinima, UMBRAL_FIJO } = require('../services/routeOptimizer');
 
 router.get('/tachos', (req, res) => {
   const tachos = db.getAllTachos();
@@ -9,26 +9,21 @@ router.get('/tachos', (req, res) => {
 });
 
 router.get('/ruta-minima', (req, res) => {
-  const umbral = Number(req.query.umbral) || 75;
   const tachos = db.getAllTachos();
-  const ruta = calcularRutaMinima(tachos, umbral);
+  const ruta = calcularRutaMinima(tachos);
   res.json(ruta);
 });
 
-router.patch('/tachos/:id', (req, res) => {
-  const { nivel } = req.body;
-  if (nivel === undefined || isNaN(Number(nivel))) {
-    return res.status(400).json({ error: 'Debe enviar un valor numérico de nivel (0-100).' });
-  }
-
-  const actualizado = db.updateTachoNivel(req.params.id, nivel);
+// PATCH /api/tachos/:id/vaciar -> Registra el vaciado del tacho (nivel = 0%) por el personal
+router.patch('/tachos/:id/vaciar', (req, res) => {
+  const actualizado = db.updateTachoNivel(req.params.id, 0);
   if (!actualizado) {
     return res.status(404).json({ error: 'Tacho no encontrado.' });
   }
-
   res.json(actualizado);
 });
 
+// POST /api/sensores/lectura -> Recepción directa desde hardware (ESP32 + HC-SR04 calibrado al 75%)
 router.post('/sensores/lectura', (req, res) => {
   const { id, distancia_cm, altura_tacho_cm = 60 } = req.body;
   if (!id || distancia_cm === undefined) {
@@ -45,6 +40,7 @@ router.post('/sensores/lectura', (req, res) => {
 
   res.json({
     mensaje: 'Lectura de sensor procesada',
+    umbral_hardware: UMBRAL_FIJO,
     distancia_cm: dist,
     tacho: actualizado
   });

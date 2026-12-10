@@ -2,14 +2,13 @@ const state = {
   tachos: [],
   ruta: null,
   pisoActivo: 'PB',
-  umbral: 75,
   seleccionadoId: 1
 };
 
 async function recargarTodo() {
   const [tachos, ruta] = await Promise.all([
     API.obtenerTachos(),
-    API.obtenerRutaMinima(state.umbral)
+    API.obtenerRutaMinima()
   ]);
 
   state.tachos = tachos;
@@ -23,7 +22,6 @@ async function recargarTodo() {
   MapRenderer.renderizarPlano({
     tachos: state.tachos,
     pisoActivo: state.pisoActivo,
-    umbral: state.umbral,
     seleccionadoId: state.seleccionadoId,
     ruta: state.ruta,
     onSelect: (id) => {
@@ -35,9 +33,9 @@ async function recargarTodo() {
 
 function actualizarKPIs() {
   document.getElementById('kpiPendientes').textContent = state.ruta.totalPendientes;
-  document.getElementById('kpiTotal').textContent = `de ${state.tachos.length} sensores activos`;
+  document.getElementById('kpiTotal').textContent = `de ${state.tachos.length} nodos monitoreados`;
   document.getElementById('kpiDistancia').textContent = `${state.ruta.distanciaTotalMetros} m`;
-  document.getElementById('kpiTiempo').textContent = `~${state.ruta.tiempoEstimadoMin} min estimados`;
+  document.getElementById('kpiTiempo').textContent = `~${state.ruta.tiempoEstimadoMin} min estimados de caminata`;
   document.getElementById('kpiAhorro').textContent = `${state.ruta.sectoresOmitidos.length} sectores`;
 }
 
@@ -48,11 +46,10 @@ function actualizarPanelSensor() {
   const alturaTachoCm = 60;
   const distanciaCm = Math.round(alturaTachoCm * (1 - tacho.nivel / 100));
 
-  document.getElementById('selectedIdBadge').textContent = `Tacho #${String(tacho.id).padStart(2, '0')}`;
+  document.getElementById('selectedIdBadge').textContent = `#${String(tacho.id).padStart(2, '0')}`;
   document.getElementById('selectedLocation').textContent = `${tacho.aula} • ${tacho.pasillo} (${tacho.piso})`;
   document.getElementById('selectedNivel').textContent = `${tacho.nivel}%`;
   document.getElementById('selectedDistancia').textContent = `${distanciaCm} cm`;
-  document.getElementById('sliderNivel').value = tacho.nivel;
 }
 
 function actualizarListaRuta() {
@@ -60,7 +57,7 @@ function actualizarListaRuta() {
   lista.innerHTML = '';
 
   if (state.ruta.paradas.length === 0) {
-    lista.innerHTML = `<li class="step-item">✅ Todos los tachos están por debajo del ${state.umbral}%. No se requiere recorrido.</li>`;
+    lista.innerHTML = `<li class="step-item">Sin alertas activas: todos los tachos están por debajo del 75%.</li>`;
     return;
   }
 
@@ -71,7 +68,7 @@ function actualizarListaRuta() {
       <span class="step-num">${parada.orden}</span>
       <div class="step-details">
         <strong>#${String(parada.id).padStart(2, '0')} • ${parada.aula} (${parada.piso})</strong>
-        <small>${parada.pasillo} • +${parada.distanciaDesdeAnterior}m desde parada previa</small>
+        <small>Vía Hall → ${parada.pasillo} (+${parada.distanciaDesdeAnterior}m)</small>
       </div>
       <span class="step-level">${parada.nivel}%</span>
     `;
@@ -90,7 +87,7 @@ function renderizarTablaBD() {
   tbody.innerHTML = '';
 
   state.tachos.forEach((t) => {
-    const lleno = t.nivel >= state.umbral;
+    const lleno = t.nivel >= 75;
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td><strong>#${String(t.id).padStart(2, '0')}</strong></td>
@@ -99,7 +96,7 @@ function renderizarTablaBD() {
       <td>${t.aula}</td>
       <td>${t.pasillo}</td>
       <td>${t.piso}</td>
-      <td>${lleno ? '🔴 Vaciar' : '🟢 OK'}</td>
+      <td>${lleno ? '<span style="color:#f87171;font-weight:700">ALERTA (≥75%)</span>' : '<span style="color:#34d399">Normal</span>'}</td>
     `;
     tbody.appendChild(tr);
   });
@@ -130,26 +127,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  const umbralInput = document.getElementById('umbralInput');
-  umbralInput.addEventListener('input', (e) => {
-    state.umbral = Number(e.target.value);
-    document.getElementById('umbralValor').textContent = `${state.umbral}%`;
-    recargarTodo();
-  });
-
-  const sliderNivel = document.getElementById('sliderNivel');
-  sliderNivel.addEventListener('change', async (e) => {
-    await API.actualizarNivel(state.seleccionadoId, e.target.value);
-    recargarTodo();
-  });
-
   document.getElementById('btnVaciarTacho').addEventListener('click', async () => {
-    await API.actualizarNivel(state.seleccionadoId, 0);
-    recargarTodo();
-  });
-
-  document.getElementById('btnLlenarTacho').addEventListener('click', async () => {
-    await API.actualizarNivel(state.seleccionadoId, 95);
+    await API.vaciarTacho(state.seleccionadoId);
     recargarTodo();
   });
 

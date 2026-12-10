@@ -1,3 +1,5 @@
+const UMBRAL_FIJO = 75;
+
 function obtenerCoordenadasTacho(tacho) {
   if (tacho.pasillo === 'Hall') {
     if (tacho.aula.includes('Izquierda')) return { x: 4, y: 2 };
@@ -44,7 +46,7 @@ function distanciaMismoPiso(c1, c2, mismoPasillo = false) {
   return (c1.y - HALL_Y) + Math.abs(c1.x - c2.x) + (c2.y - HALL_Y);
 }
 
-function calcularRutaMinima(tachos, umbral = 75) {
+function calcularRutaMinima(tachos) {
   const inicio = {
     id: 0,
     aula: 'Cuarto de Limpieza (Inicio)',
@@ -54,7 +56,7 @@ function calcularRutaMinima(tachos, umbral = 75) {
   };
 
   const pendientes = tachos
-    .filter((t) => t.nivel >= umbral)
+    .filter((t) => t.nivel >= UMBRAL_FIJO)
     .map((t) => ({
       ...t,
       coords: obtenerCoordenadasTacho(t)
@@ -62,11 +64,14 @@ function calcularRutaMinima(tachos, umbral = 75) {
 
   if (pendientes.length === 0) {
     return {
-      umbral,
+      umbral: UMBRAL_FIJO,
       totalPendientes: 0,
       distanciaTotalMetros: 0,
       tiempoEstimadoMin: 0,
-      sectoresOmitidos: ['Peine 1', 'Peine 2', 'Peine 3', 'Gym'],
+      sectoresOmitidos: [
+        'PB - Hall', 'PB - Gym', 'PB - Peine 1', 'PB - Peine 2', 'PB - Peine 3',
+        '1P - Hall', '1P - Peine 1', '1P - Peine 2', '1P - Peine 3'
+      ],
       paradas: []
     };
   }
@@ -139,7 +144,7 @@ function calcularRutaMinima(tachos, umbral = 75) {
   const sectoresOmitidos = todosSectores.filter((s) => !sectoresConTrabajo.has(s));
 
   return {
-    umbral,
+    umbral: UMBRAL_FIJO,
     totalPendientes: paradas.length,
     distanciaTotalMetros: distanciaTotal,
     tiempoEstimadoMin: Math.max(1, Math.round(distanciaTotal / 55 + paradas.length * 0.8)),
@@ -156,4 +161,4 @@ function costoRuta(nodos) {
   return total;
 }
 
-module.exports = { calcularRutaMinima };
+module.exports = { calcularRutaMinima, UMBRAL_FIJO };

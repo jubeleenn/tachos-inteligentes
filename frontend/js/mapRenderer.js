@@ -1,7 +1,9 @@
+const UMBRAL_FIJO = 75;
+
 const MapRenderer = {
-  crearNodoTacho(tacho, umbral, seleccionadoId, ordenRuta, onSelect) {
+  crearNodoTacho(tacho, seleccionadoId, ordenRuta, onSelect) {
     const div = document.createElement('div');
-    const estaLleno = tacho.nivel >= umbral;
+    const estaLleno = tacho.nivel >= UMBRAL_FIJO;
 
     div.className = `bin-node ${estaLleno ? 'is-full' : ''} ${
       tacho.id === seleccionadoId ? 'selected' : ''
@@ -12,7 +14,7 @@ const MapRenderer = {
     const subTexto = tacho.aula.startsWith('Hall')
       ? tacho.aula.replace('Hall ', '')
       : tacho.aula.startsWith('Pasillo')
-      ? 'Pasillo'
+      ? 'Acceso'
       : '';
 
     div.innerHTML = `
@@ -28,7 +30,7 @@ const MapRenderer = {
     return div;
   },
 
-  renderizarPlano({ tachos, pisoActivo, umbral, seleccionadoId, ruta, onSelect }) {
+  renderizarPlano({ tachos, pisoActivo, seleccionadoId, ruta, onSelect }) {
     const contenedor = document.getElementById('planoContenido');
     contenedor.innerHTML = '';
 
@@ -38,12 +40,13 @@ const MapRenderer = {
       if (p.piso === pisoActivo) mapaOrden.set(p.id, p.orden);
     });
 
+    // 1. HALL PRINCIPAL (Distribución horizontal superior conectada a los peines)
     const hallZone = document.createElement('div');
     hallZone.className = 'hall-zone';
     hallZone.innerHTML = `
       <div class="zone-title">
-        <span>HALL / PASILLO PRINCIPAL (${pisoActivo})</span>
-        <span>${pisoActivo === 'PB' ? '🚪 Cuarto de Limpieza (Inicio)' : '🪜 Acceso Escalera'}</span>
+        <span>HALL / PASILLO PRINCIPAL (${pisoActivo}) — EJE DE CIRCULACIÓN</span>
+        <span>${pisoActivo === 'PB' ? 'INICIO: CUARTO DE LIMPIEZA' : 'CONEXIÓN ESCALERA'}</span>
       </div>
     `;
     const hallBins = document.createElement('div');
@@ -53,32 +56,44 @@ const MapRenderer = {
       .filter((t) => t.pasillo === 'Hall')
       .forEach((t) => {
         hallBins.appendChild(
-          this.crearNodoTacho(t, umbral, seleccionadoId, mapaOrden.get(t.id), onSelect)
+          this.crearNodoTacho(t, seleccionadoId, mapaOrden.get(t.id), onSelect)
         );
       });
     hallZone.appendChild(hallBins);
     contenedor.appendChild(hallZone);
 
+    // 2. CONECTORES ABIERTOS DESDE EL HALL HACIA CADA PEINE Y GYM
+    const connectors = document.createElement('div');
+    connectors.className = 'corridor-connectors';
+    connectors.innerHTML = `
+      <div class="connector-throat">↓ ACCESO ALA OESTE</div>
+      <div class="connector-throat connector-naranja">↓ ACCESO PEINE 1</div>
+      <div class="connector-throat connector-verde">↓ ACCESO PEINE 2</div>
+      <div class="connector-throat connector-amarillo">↓ ACCESO PEINE 3</div>
+    `;
+    contenedor.appendChild(connectors);
+
+    // 3. ZONA INFERIOR: Ala Gym + Peine 1, Peine 2 y Peine 3
     const lowerZones = document.createElement('div');
     lowerZones.className = 'lower-zones';
 
     const gymCol = document.createElement('div');
     gymCol.className = 'gym-corridor';
-    gymCol.innerHTML = `<div class="stairs-badge">🪜 Escalera PB ↔ 1P</div>`;
+    gymCol.innerHTML = `<div class="stairs-badge">Escalera PB ↔ 1P</div>`;
 
     if (pisoActivo === 'PB') {
       const gymTacho = tachosPiso.find((t) => t.pasillo === 'Gym');
       const gymBox = document.createElement('div');
       gymBox.className = 'gym-box';
-      gymBox.innerHTML = `<strong>🏋️ GYM</strong>`;
+      gymBox.innerHTML = `<strong>GIMNASIO</strong>`;
       if (gymTacho) {
         gymBox.appendChild(
-          this.crearNodoTacho(gymTacho, umbral, seleccionadoId, mapaOrden.get(gymTacho.id), onSelect)
+          this.crearNodoTacho(gymTacho, seleccionadoId, mapaOrden.get(gymTacho.id), onSelect)
         );
       }
       gymCol.appendChild(gymBox);
     } else {
-      gymCol.innerHTML += `<div class="stairs-badge" style="opacity:0.6">Sin acceso a Gym en 1P</div>`;
+      gymCol.innerHTML += `<div class="stairs-badge" style="opacity:0.55">Sin acceso Gym en 1P</div>`;
     }
     lowerZones.appendChild(gymCol);
 
@@ -105,7 +120,6 @@ const MapRenderer = {
         col.appendChild(
           this.crearNodoTacho(
             tachoPasillo,
-            umbral,
             seleccionadoId,
             mapaOrden.get(tachoPasillo.id),
             onSelect
@@ -118,7 +132,7 @@ const MapRenderer = {
         row.className = 'classroom-row';
         row.innerHTML = `<span class="classroom-label">${tAula.aula}</span>`;
         row.appendChild(
-          this.crearNodoTacho(tAula, umbral, seleccionadoId, mapaOrden.get(tAula.id), onSelect)
+          this.crearNodoTacho(tAula, seleccionadoId, mapaOrden.get(tAula.id), onSelect)
         );
         col.appendChild(row);
       });
@@ -139,30 +153,50 @@ const MapRenderer = {
     if (paradasPiso.length < 2) return;
 
     const rectBase = contenedor.getBoundingClientRect();
-    const puntos = paradasPiso
+    const hallEl = contenedor.querySelector('.hall-bins');
+    const hallRect = hallEl ? hallEl.getBoundingClientRect() : null;
+    const hallCorridorY = hallRect ? hallRect.bottom - rectBase.top + 8 : 95;
+
+    const nodos = paradasPiso
       .map((p) => {
         const el = contenedor.querySelector(`[data-bin-id="${p.id}"]`);
         if (!el) return null;
         const r = el.getBoundingClientRect();
         return {
+          pasillo: p.pasillo,
           x: r.left - rectBase.left + r.width / 2,
           y: r.top - rectBase.top + r.height / 2
         };
       })
       .filter(Boolean);
 
-    if (puntos.length < 2) return;
+    if (nodos.length < 2) return;
+
+    // Construir trayectoria ortogonal pasando obligatoriamente por el Hall al cambiar de sector
+    const puntosRuta = [`${nodos[0].x},${nodos[0].y}`];
+    for (let i = 0; i < nodos.length - 1; i++) {
+      const actual = nodos[i];
+      const siguiente = nodos[i + 1];
+
+      if (actual.pasillo !== siguiente.pasillo) {
+        if (actual.pasillo !== 'Hall') {
+          puntosRuta.push(`${actual.x},${hallCorridorY}`);
+        }
+        if (siguiente.pasillo !== 'Hall') {
+          puntosRuta.push(`${siguiente.x},${hallCorridorY}`);
+        }
+      }
+      puntosRuta.push(`${siguiente.x},${siguiente.y}`);
+    }
 
     const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-    polyline.setAttribute(
-      'points',
-      puntos.map((pt) => `${pt.x},${pt.y}`).join(' ')
-    );
+    polyline.setAttribute('points', puntosRuta.join(' '));
     polyline.setAttribute('fill', 'none');
-    polyline.setAttribute('stroke', '#2563eb');
-    polyline.setAttribute('stroke-width', '3.5');
-    polyline.setAttribute('stroke-dasharray', '8 6');
+    polyline.setAttribute('stroke', '#3b82f6');
+    polyline.setAttribute('stroke-width', '3');
+    polyline.setAttribute('stroke-dasharray', '7 5');
     polyline.setAttribute('stroke-linecap', 'round');
+    polyline.setAttribute('stroke-linejoin', 'round');
     svg.appendChild(polyline);
   }
 };

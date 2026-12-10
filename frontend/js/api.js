@@ -4,16 +4,14 @@ const API = {
     return res.json();
   },
 
-  async obtenerRutaMinima(umbral) {
-    const res = await fetch(`/api/ruta-minima?umbral=${umbral}`);
+  async obtenerRutaMinima() {
+    const res = await fetch('/api/ruta-minima');
     return res.json();
   },
 
-  async actualizarNivel(id, nivel) {
-    const res = await fetch(`/api/tachos/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nivel })
+  async vaciarTacho(id) {
+    const res = await fetch(`/api/tachos/${id}/vaciar`, {
+      method: 'PATCH'
     });
     return res.json();
   },

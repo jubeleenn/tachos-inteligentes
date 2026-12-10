@@ -1,0 +1,346 @@
+[
+  {
+    "id": 1,
+    "color": "neutro",
+    "nivel": 85,
+    "aula": "Hall Izquierda",
+    "pasillo": "Hall",
+    "piso": "PB"
+  },
+  {
+    "id": 2,
+    "color": "neutro",
+    "nivel": 20,
+    "aula": "Hall Centro",
+    "pasillo": "Hall",
+    "piso": "PB"
+  },
+  {
+    "id": 3,
+    "color": "neutro",
+    "nivel": 92,
+    "aula": "Hall Derecha",
+    "pasillo": "Hall",
+    "piso": "PB"
+  },
+  {
+    "id": 4,
+    "color": "neutro",
+    "nivel": 78,
+    "aula": "Gimnasio Principal",
+    "pasillo": "Gym",
+    "piso": "PB"
+  },
+  {
+    "id": 5,
+    "color": "naranja",
+    "nivel": 88,
+    "aula": "Pasillo Peine 1",
+    "pasillo": "Peine 1",
+    "piso": "PB"
+  },
+  {
+    "id": 6,
+    "color": "naranja",
+    "nivel": 30,
+    "aula": "Aula 011",
+    "pasillo": "Peine 1",
+    "piso": "PB"
+  },
+  {
+    "id": 7,
+    "color": "naranja",
+    "nivel": 15,
+    "aula": "Aula 012",
+    "pasillo": "Peine 1",
+    "piso": "PB"
+  },
+  {
+    "id": 8,
+    "color": "naranja",
+    "nivel": 81,
+    "aula": "Aula 013",
+    "pasillo": "Peine 1",
+    "piso": "PB"
+  },
+  {
+    "id": 9,
+    "color": "naranja",
+    "nivel": 45,
+    "aula": "Aula 014",
+    "pasillo": "Peine 1",
+    "piso": "PB"
+  },
+  {
+    "id": 10,
+    "color": "naranja",
+    "nivel": 95,
+    "aula": "Aula 015",
+    "pasillo": "Peine 1",
+    "piso": "PB"
+  },
+  {
+    "id": 11,
+    "color": "verde",
+    "nivel": 10,
+    "aula": "Pasillo Peine 2",
+    "pasillo": "Peine 2",
+    "piso": "PB"
+  },
+  {
+    "id": 12,
+    "color": "verde",
+    "nivel": 84,
+    "aula": "Aula 021",
+    "pasillo": "Peine 2",
+    "piso": "PB"
+  },
+  {
+    "id": 13,
+    "color": "verde",
+    "nivel": 40,
+    "aula": "Aula 022",
+    "pasillo": "Peine 2",
+    "piso": "PB"
+  },
+  {
+    "id": 14,
+    "color": "verde",
+    "nivel": 25,
+    "aula": "Aula 023",
+    "pasillo": "Peine 2",
+    "piso": "PB"
+  },
+  {
+    "id": 15,
+    "color": "verde",
+    "nivel": 90,
+    "aula": "Aula 024",
+    "pasillo": "Peine 2",
+    "piso": "PB"
+  },
+  {
+    "id": 16,
+    "color": "verde",
+    "nivel": 50,
+    "aula": "Aula 025",
+    "pasillo": "Peine 2",
+    "piso": "PB"
+  },
+  {
+    "id": 17,
+    "color": "amarillo",
+    "nivel": 60,
+    "aula": "Pasillo Peine 3",
+    "pasillo": "Peine 3",
+    "piso": "PB"
+  },
+  {
+    "id": 18,
+    "color": "amarillo",
+    "nivel": 18,
+    "aula": "Aula 031",
+    "pasillo": "Peine 3",
+    "piso": "PB"
+  },
+  {
+    "id": 19,
+    "color": "amarillo",
+    "nivel": 86,
+    "aula": "Aula 032",
+    "pasillo": "Peine 3",
+    "piso": "PB"
+  },
+  {
+    "id": 20,
+    "color": "amarillo",
+    "nivel": 33,
+    "aula": "Aula 033",
+    "pasillo": "Peine 3",
+    "piso": "PB"
+  },
+  {
+    "id": 21,
+    "color": "amarillo",
+    "nivel": 79,
+    "aula": "Aula 034",
+    "pasillo": "Peine 3",
+    "piso": "PB"
+  },
+  {
+    "id": 22,
+    "color": "amarillo",
+    "nivel": 12,
+    "aula": "Aula 035",
+    "pasillo": "Peine 3",
+    "piso": "PB"
+  },
+  {
+    "id": 23,
+    "color": "neutro",
+    "nivel": 25,
+    "aula": "Hall Izquierda",
+    "pasillo": "Hall",
+    "piso": "1P"
+  },
+  {
+    "id": 24,
+    "color": "neutro",
+    "nivel": 82,
+    "aula": "Hall Centro",
+    "pasillo": "Hall",
+    "piso": "1P"
+  },
+  {
+    "id": 25,
+    "color": "neutro",
+    "nivel": 30,
+    "aula": "Hall Derecha",
+    "pasillo": "Hall",
+    "piso": "1P"
+  },
+  {
+    "id": 26,
+    "color": "naranja",
+    "nivel": 40,
+    "aula": "Pasillo Peine 1",
+    "pasillo": "Peine 1",
+    "piso": "1P"
+  },
+  {
+    "id": 27,
+    "color": "naranja",
+    "nivel": 89,
+    "aula": "Aula 111",
+    "pasillo": "Peine 1",
+    "piso": "1P"
+  },
+  {
+    "id": 28,
+    "color": "naranja",
+    "nivel": 22,
+    "aula": "Aula 112",
+    "pasillo": "Peine 1",
+    "piso": "1P"
+  },
+  {
+    "id": 29,
+    "color": "naranja",
+    "nivel": 65,
+    "aula": "Aula 113",
+    "pasillo": "Peine 1",
+    "piso": "1P"
+  },
+  {
+    "id": 30,
+    "color": "naranja",
+    "nivel": 91,
+    "aula": "Aula 114",
+    "pasillo": "Peine 1",
+    "piso": "1P"
+  },
+  {
+    "id": 31,
+    "color": "naranja",
+    "nivel": 14,
+    "aula": "Aula 115",
+    "pasillo": "Peine 1",
+    "piso": "1P"
+  },
+  {
+    "id": 32,
+    "color": "verde",
+    "nivel": 77,
+    "aula": "Pasillo Peine 2",
+    "pasillo": "Peine 2",
+    "piso": "1P"
+  },
+  {
+    "id": 33,
+    "color": "verde",
+    "nivel": 35,
+    "aula": "Aula 121",
+    "pasillo": "Peine 2",
+    "piso": "1P"
+  },
+  {
+    "id": 34,
+    "color": "verde",
+    "nivel": 83,
+    "aula": "Aula 122",
+    "pasillo": "Peine 2",
+    "piso": "1P"
+  },
+  {
+    "id": 35,
+    "color": "verde",
+    "nivel": 19,
+    "aula": "Aula 123",
+    "pasillo": "Peine 2",
+    "piso": "1P"
+  },
+  {
+    "id": 36,
+    "color": "verde",
+    "nivel": 48,
+    "aula": "Aula 124",
+    "pasillo": "Peine 2",
+    "piso": "1P"
+  },
+  {
+    "id": 37,
+    "color": "verde",
+    "nivel": 27,
+    "aula": "Aula 125",
+    "pasillo": "Peine 2",
+    "piso": "1P"
+  },
+  {
+    "id": 38,
+    "color": "amarillo",
+    "nivel": 15,
+    "aula": "Pasillo Peine 3",
+    "pasillo": "Peine 3",
+    "piso": "1P"
+  },
+  {
+    "id": 39,
+    "color": "amarillo",
+    "nivel": 55,
+    "aula": "Aula 131",
+    "pasillo": "Peine 3",
+    "piso": "1P"
+  },
+  {
+    "id": 40,
+    "color": "amarillo",
+    "nivel": 20,
+    "aula": "Aula 132",
+    "pasillo": "Peine 3",
+    "piso": "1P"
+  },
+  {
+    "id": 41,
+    "color": "amarillo",
+    "nivel": 94,
+    "aula": "Aula 133",
+    "pasillo": "Peine 3",
+    "piso": "1P"
+  },
+  {
+    "id": 42,
+    "color": "amarillo",
+    "nivel": 62,
+    "aula": "Aula 134",
+    "pasillo": "Peine 3",
+    "piso": "1P"
+  },
+  {
+    "id": 43,
+    "color": "amarillo",
+    "nivel": 80,
+    "aula": "Aula 135",
+    "pasillo": "Peine 3",
+    "piso": "1P"
+  }
+]
