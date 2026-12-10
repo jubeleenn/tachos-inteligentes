@@ -47,7 +47,7 @@ async function actualizarDiagnostico() {
       pbEl.textContent = `● Conectado (${est.pbRegistros} registros)`;
     } else {
       pbEl.className = 'status-pill warn';
-      pbEl.textContent = '● Desconectado (usando respaldo)';
+      pbEl.textContent = `● Desconectado (${est.pbError || 'sin respuesta'})`;
     }
 
     if (est.ultimaLecturaESP32) {
