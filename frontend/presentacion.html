@@ -114,7 +114,7 @@
     <section class="slide active">
       <span class="tag">Proyecto Tecnológico Escolar</span>
       <h1>EcoTacho • Gestión Inteligente de Residuos</h1>
-      <p class="lead">Monitoreo en tiempo real mediante sensores ultrasónicos calibrados al 75% y cálculo de recorrido mínimo para Planta Baja (PB) y Primer Piso (1P).</p>
+      <p class="lead">Monitoreo mediante sensores ultrasónicos calibrados al 75% y cálculo de recorrido mínimo al finalizar la jornada escolar en Planta Baja (PB) y Primer Piso (1P).</p>
       <div class="grid-3">
         <div class="box"><h3 style="color:var(--orange)">Peine 1 • Naranja</h3><p style="color:var(--muted);font-size:0.88rem">Acceso desde Hall • 1 tacho de pasillo + 5 aulas por piso</p></div>
         <div class="box"><h3 style="color:var(--green)">Peine 2 • Verde</h3><p style="color:var(--muted);font-size:0.88rem">Acceso desde Hall • 1 tacho de pasillo + 5 aulas por piso</p></div>
@@ -126,9 +126,9 @@
       <span class="tag">1. ¿Qué hicimos?</span>
       <h2>Sistema IoT + Web de optimización de rutas</h2>
       <ul>
-        <li><strong>Sensado ultrasónico fijo:</strong> Instalamos sensores <code>HC-SR04</code> calibrados físicamente al <strong>75% de capacidad</strong> (15 cm desde la tapa) en los 43 tachos del colegio.</li>
-        <li><strong>Cálculo de ruta mínima:</strong> El backend filtra únicamente los tachos que alcanzaron el umbral de alerta y ordena las paradas para minimizar la distancia caminada.</li>
-        <li><strong>Visualización por plantas:</strong> Interfaz separada en <strong>Planta Baja (PB)</strong> y <strong>Primer Piso (1P)</strong> mostrando el recorrido limpio por el Hall hacia cada peine activo.</li>
+        <li><strong>Sensado ultrasónico fijo:</strong> Equipamos los 43 tachos del colegio con sensores <code>HC-SR04</code> conectados a <code>ESP32</code>, calibrados físicamente al <strong>75% de capacidad</strong> (15 cm desde la tapa).</li>
+        <li><strong>Cálculo de ruta mínima:</strong> El backend consulta la base de datos, filtra únicamente los tachos que alcanzaron el umbral de alerta y ordena las paradas para caminar la menor distancia posible.</li>
+        <li><strong>Visualización por plantas:</strong> Interfaz web dividida en <strong>Planta Baja (PB)</strong> y <strong>Primer Piso (1P)</strong> mostrando el recorrido limpio por el Hall hacia cada peine activo.</li>
       </ul>
     </section>
 
@@ -153,11 +153,11 @@
 
     <section class="slide">
       <span class="tag">3. ¿Cómo lo hicimos?</span>
-      <h2>Arquitectura Full-Stack y Base de Datos</h2>
+      <h2>Arquitectura integrada en 3 capas</h2>
       <ul>
-        <li><strong>Hardware (ESP32 + HC-SR04):</strong> Mide la distancia libre hasta los residuos y reporta vía HTTP <code>POST /api/sensores/lectura</code>.</li>
-        <li><strong>Base de Datos:</strong> Estructura normalizada con los campos <code>id</code>, <code>color</code>, <code>nivel</code>, <code>aula</code>, <code>pasillo</code> y <code>piso</code>.</li>
-        <li><strong>Backend (Node.js + Express):</strong> Calcula la ruta mínima (Vecino Más Cercano + 2-opt) modelando el paso obligatorio por el Hall y la escalera.</li>
+        <li><strong>Hardware (ESP32 + HC-SR04):</strong> Mide la distancia libre hasta los residuos y envía los datos por Wi-Fi vía HTTP <code>POST</code>.</li>
+        <li><strong>Base de Datos (PocketBase):</strong> Almacena los registros de los 43 tachos con los campos <code>id</code>, <code>color</code>, <code>nivel</code>, <code>aula</code>, <code>pasillo</code> y <code>piso</code>.</li>
+        <li><strong>Backend (Node.js + Express):</strong> Procesa las lecturas, consulta PocketBase y ejecuta el motor de grafos (Vecino Más Cercano + 2-opt) pasando por Hall y Escalera.</li>
         <li><strong>Frontend (HTML / CSS / JS + SVG):</strong> Renderiza el plano interactivo por planta y traza el recorrido por los pasillos sin obstruir las aulas.</li>
       </ul>
     </section>
@@ -199,10 +199,10 @@ router.<span class="fn">post</span>(<span class="str">'/sensores/lectura'</span>
 
     <section class="slide">
       <span class="tag">4. ¿Cuándo? y 5. ¿Por qué?</span>
-      <h2>Operación continua e impacto en el colegio</h2>
+      <h2>Cierre de jornada e impacto en el colegio</h2>
       <ul>
-        <li><strong>¿Cuándo funciona?</strong> Durante toda la jornada escolar en tiempo real, recalculando el recorrido tras los recreos, cambios de turno o al registrar el vaciado (<code>0%</code>) de un tacho.</li>
-        <li><strong>¿Por qué esta solución?</strong> Evita recorrer pasillos completos cuyos tachos siguen vacíos, reduce el esfuerzo físico del personal de limpieza y previene desbordes de basura en aulas y pasillos.</li>
+        <li><strong>¿Cuándo funciona?</strong> <strong>Únicamente al final de la jornada escolar</strong>, cuando el personal de limpieza inicia el turno de recolección: consulta la ruta óptima generada con el estado acumulado del día y va registrando el vaciado (<code>0%</code>) de cada tacho intervenido.</li>
+        <li><strong>¿Por qué esta solución?</strong> Evita que al terminar las clases tengan que recorrer pasillos enteros cuyos tachos quedaron vacíos, ahorrando tiempo, reduciendo el desgaste físico y asegurando que ningún tacho quede lleno para el día siguiente.</li>
       </ul>
       <div style="margin-top:22px">
         <a href="index.html" class="btn">Abrir Aplicación en Vivo →</a>
