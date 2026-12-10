@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EcoTacho | Sistema de Monitoreo y Ruta Mínima</title>
+  <title>EcoTacho | Monitoreo Real y Laboratorio de Pruebas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
@@ -15,21 +15,92 @@
       <div class="brand-mark">ET</div>
       <div>
         <h1>EcoTacho • Control de Recolección Escolar</h1>
-        <p>Telemetría ultrasónica y recorrido mínimo por planta</p>
+        <p id="subtituloModo">Modo Operación Real • Conectado a PocketBase y ESP32</p>
       </div>
     </div>
 
+    <div class="mode-switcher">
+      <button class="mode-btn active" data-modo="real">
+        <span class="dot-live"></span> Operación Real (Sensores + BD)
+      </button>
+      <button class="mode-btn" data-modo="pruebas">
+        🧪 Laboratorio de Pruebas y Mocks
+      </button>
+    </div>
+
     <div class="topbar-controls">
-      <div class="spec-badge" title="Sensor ultrasónico calibrado físicamente al 75%">
-        <span class="status-dot"></span>
-        <span>Umbral fijo HC-SR04: <strong>75%</strong> (15 cm)</span>
+      <div class="spec-badge">
+        <span>Umbral fijo: <strong>75%</strong></span>
       </div>
-      <a href="presentacion.html" class="btn btn-outline">Ver Presentación</a>
-      <button id="btnReset" class="btn btn-secondary">Restaurar Lecturas</button>
+      <a href="presentacion.html" class="btn btn-outline">Presentación</a>
     </div>
   </header>
 
   <main class="dashboard">
+    <!-- BARRA EXCLUSIVA DEL MODO PRUEBAS (Oculta en Operación Real) -->
+    <section id="panelLaboratorio" class="lab-banner hidden">
+      <div class="lab-grid">
+        <!-- Diagnóstico en vivo del sistema -->
+        <div class="lab-box">
+          <div class="lab-box-header">
+            <strong>1. Estado de Conexiones (Sin usar terminal)</strong>
+            <button id="btnRefrescarEstado" class="btn-mini">Verificar ahora</button>
+          </div>
+          <div class="health-list">
+            <div class="health-row">
+              <span>Servidor Web & Algoritmo:</span>
+              <span class="status-pill ok">● Activo (:3000)</span>
+            </div>
+            <div class="health-row">
+              <span>Base de Datos PocketBase:</span>
+              <span id="statusPB" class="status-pill warn">Comprobando...</span>
+            </div>
+            <div class="health-row">
+              <span>Última señal ESP32 física:</span>
+              <span id="statusESP" class="status-pill muted">Esperando lectura...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Escenarios Mock prearmados -->
+        <div class="lab-box">
+          <div class="lab-box-header">
+            <strong>2. Escenarios Mock de Ruta Mínima</strong>
+            <span class="lab-tag">Aislado (no altera BD real)</span>
+          </div>
+          <div class="scenario-buttons">
+            <button class="btn-scenario active" data-escenario="mixto_default">Mixto Escolar</button>
+            <button class="btn-scenario" data-escenario="solo_peine3">Solo Peine 3</button>
+            <button class="btn-scenario" data-escenario="cruzado_pisos">Cruzado PB + 1P</button>
+            <button class="btn-scenario" data-escenario="hall_gym">Hall + Gym</button>
+            <button class="btn-scenario" data-escenario="aleatorio">Aleatorio</button>
+            <button class="btn-scenario" data-escenario="vacio">Todo Vacío</button>
+          </div>
+        </div>
+
+        <!-- Simulador de envío de hardware ESP32 -->
+        <div class="lab-box">
+          <div class="lab-box-header">
+            <strong>3. Simular Paquete de Sensor ESP32</strong>
+            <span class="lab-tag">POST /api/sensores/lectura</span>
+          </div>
+          <div class="esp-sim-form">
+            <div>
+              <label>Tacho # (1-43)</label>
+              <input type="number" id="simTachoId" min="1" max="43" value="3" />
+            </div>
+            <div>
+              <label>Distancia (cm)</label>
+              <input type="number" id="simDistanciaCm" min="0" max="60" value="8" />
+            </div>
+            <button id="btnSimularESP" class="btn btn-primary-solid">Enviar a Real</button>
+          </div>
+          <small id="simFeedback" class="sim-feedback">Prueba el endpoint real como si fuera la placa ESP32.</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- TARJETAS KPI -->
     <section class="kpi-grid">
       <div class="kpi-card">
         <span class="kpi-label">TACHOS EN ALERTA (≥ 75%)</span>
@@ -37,14 +108,14 @@
         <small id="kpiTotal">PB: 0 alertas • 1P: 0 alertas</small>
       </div>
       <div class="kpi-card">
-        <span class="kpi-label">RECORRIDO MÍNIMO TOTAL</span>
+        <span class="kpi-label">RECORRIDO MÍNIMO CALCULADO</span>
         <strong id="kpiDistancia" class="kpi-value text-primary">0 m</strong>
-        <small id="kpiTiempo">~0 min estimados (PB + 1P)</small>
+        <small id="kpiComparativa">vs. ~420 m recorriendo todos los pasillos</small>
       </div>
       <div class="kpi-card">
         <span class="kpi-label">SECTORES OMITIDOS</span>
         <strong id="kpiAhorro" class="kpi-value text-success">0 sectores</strong>
-        <small>Sin requerimiento de vaciado</small>
+        <small>Sin necesidad de ingresar</small>
       </div>
       <div class="kpi-card">
         <span class="kpi-label">IDENTIFICACIÓN DE SECTORES</span>
@@ -119,7 +190,13 @@
             </div>
           </div>
 
-          <div class="calibration-note">
+          <!-- Control manual visible SOLO en Laboratorio de Pruebas -->
+          <div id="mockSliderBox" class="mock-control hidden">
+            <label for="sliderMockNivel">Ajustar nivel en este Mock:</label>
+            <input type="range" id="sliderMockNivel" min="0" max="100" value="85" />
+          </div>
+
+          <div id="realCalibrationBox" class="calibration-note">
             <span>Calibración física fija:</span>
             <strong>Disparo al 75% (60 cm)</strong>
           </div>

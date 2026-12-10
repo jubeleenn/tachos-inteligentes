@@ -1,11 +1,21 @@
 const fs = require('fs');
 const path = require('path');
 
-const PB_URL = process.env.PB_URL || 'http://10.56.2.41:8090';
+const PB_URL = process.env.PB_URL || 'http://127.0.0.1:8090';
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const DB_FILE = path.join(DATA_DIR, 'tachos.json');
 
-function generarDatosIniciales() {
+// Estado de telemetría para diagnóstico visual en la web
+const estadoSistema = {
+  ultimaLecturaESP32: null,
+  ultimoTachoESP32: null,
+  ultimaDistanciaCm: null,
+  pbConectado: false,
+  pbRegistros: 0,
+  pbError: null
+};
+
+function generarBase43Tachos(nivelesPersonalizados = []) {
   const tachos = [];
   let idCounter = 1;
   const pisos = ['PB', '1P'];
@@ -14,33 +24,53 @@ function generarDatosIniciales() {
     { nombre: 'Peine 2', color: 'verde', prefijoAula: 2 },
     { nombre: 'Peine 3', color: 'amarillo', prefijoAula: 3 }
   ];
-  const nivelesDemo = [
-    85, 20, 92, 78,
-    88, 30, 15, 81, 45, 95,
-    10, 84, 40, 25, 90, 50,
-    60, 18, 86, 33, 79, 12,
-    25, 82, 30,
-    40, 89, 22, 65, 91, 14,
-    77, 35, 83, 19, 48, 27,
-    15, 55, 20, 94, 62, 80
-  ];
-  const getNivel = (idx) => nivelesDemo[idx - 1] ?? 20;
 
   for (const piso of pisos) {
     const pisoNum = piso === 'PB' ? '0' : '1';
     ['Hall Izquierda', 'Hall Centro', 'Hall Derecha'].forEach((sector) => {
-      tachos.push({ id: idCounter, color: 'neutro', nivel: getNivel(idCounter), aula: sector, pasillo: 'Hall', piso });
+      tachos.push({
+        id: idCounter,
+        color: 'neutro',
+        nivel: nivelesPersonalizados[idCounter - 1] ?? 15,
+        aula: sector,
+        pasillo: 'Hall',
+        piso
+      });
       idCounter++;
     });
+
     if (piso === 'PB') {
-      tachos.push({ id: idCounter, color: 'neutro', nivel: getNivel(idCounter), aula: 'Gimnasio Principal', pasillo: 'Gym', piso: 'PB' });
+      tachos.push({
+        id: idCounter,
+        color: 'neutro',
+        nivel: nivelesPersonalizados[idCounter - 1] ?? 20,
+        aula: 'Gimnasio Principal',
+        pasillo: 'Gym',
+        piso: 'PB'
+      });
       idCounter++;
     }
+
     for (const peine of peines) {
-      tachos.push({ id: idCounter, color: peine.color, nivel: getNivel(idCounter), aula: `Pasillo ${peine.nombre}`, pasillo: peine.nombre, piso });
+      tachos.push({
+        id: idCounter,
+        color: peine.color,
+        nivel: nivelesPersonalizados[idCounter - 1] ?? 10,
+        aula: `Pasillo ${peine.nombre}`,
+        pasillo: peine.nombre,
+        piso
+      });
       idCounter++;
+
       for (let numAula = 1; numAula <= 5; numAula++) {
-        tachos.push({ id: idCounter, color: peine.color, nivel: getNivel(idCounter), aula: `Aula ${pisoNum}${peine.prefijoAula}${numAula}`, pasillo: peine.nombre, piso });
+        tachos.push({
+          id: idCounter,
+          color: peine.color,
+          nivel: nivelesPersonalizados[idCounter - 1] ?? 15,
+          aula: `Aula ${pisoNum}${peine.prefijoAula}${numAula}`,
+          pasillo: peine.nombre,
+          piso
+        });
         idCounter++;
       }
     }
@@ -48,19 +78,92 @@ function generarDatosIniciales() {
   return tachos;
 }
 
+// Almacén aislado en memoria exclusivamente para la pestaña de Pruebas y Mocks
+let mockTachos = generarBase43Tachos([
+  85, 20, 92, 78,
+  88, 30, 15, 81, 45, 95,
+  10, 84, 40, 25, 90, 50,
+  60, 18, 86, 33, 79, 12,
+  25, 82, 30,
+  40, 89, 22, 65, 91, 14,
+  77, 35, 83, 19, 48, 27,
+  15, 55, 20, 94, 62, 80
+]);
+
+function aplicarEscenarioMock(nombreEscenario) {
+  const base = generarBase43Tachos();
+
+  if (nombreEscenario === 'vacio') {
+    mockTachos = base.map((t) => ({ ...t, nivel: Math.floor(Math.random() * 45) }));
+  } else if (nombreEscenario === 'solo_peine3') {
+    // Prueba si el algoritmo ignora Peine 1, Peine 2 y Gym y va directo al Peine 3
+    mockTachos = base.map((t) => {
+      if (t.piso === 'PB' && t.pasillo === 'Peine 3' && (t.id === 18 || t.id === 21)) {
+        return { ...t, nivel: 92 };
+      }
+      return { ...t, nivel: 20 };
+    });
+  } else if (nombreEscenario === 'cruzado_pisos') {
+    // Prueba subida por escalera y cruce entre extremos opuestos
+    const idsLlenos = new Set([3, 10, 24, 29, 41]);
+    mockTachos = base.map((t) => ({
+      ...t,
+      nivel: idsLlenos.has(t.id) ? 88 : 18
+    }));
+  } else if (nombreEscenario === 'hall_gym') {
+    // Prueba sector oeste (Hall + Gym PB) sin entrar a ningún peine
+    const idsLlenos = new Set([1, 2, 4]);
+    mockTachos = base.map((t) => ({
+      ...t,
+      nivel: idsLlenos.has(t.id) ? 94 : 12
+    }));
+  } else if (nombreEscenario === 'aleatorio') {
+    mockTachos = base.map((t) => ({
+      ...t,
+      nivel: Math.random() < 0.25 ? Math.floor(76 + Math.random() * 24) : Math.floor(5 + Math.random() * 60)
+    }));
+  } else {
+    // 'mixto_default'
+    const nivelesDefault = [
+      85, 20, 92, 78,
+      88, 30, 15, 81, 45, 95,
+      10, 84, 40, 25, 90, 50,
+      60, 18, 86, 33, 79, 12,
+      25, 82, 30,
+      40, 89, 22, 65, 91, 14,
+      77, 35, 83, 19, 48, 27,
+      15, 55, 20, 94, 62, 80
+    ];
+    mockTachos = generarBase43Tachos(nivelesDefault);
+  }
+
+  return mockTachos;
+}
+
+function getMockTachos() {
+  return mockTachos;
+}
+
+function updateMockTacho(id, nivel) {
+  const idx = mockTachos.findIndex((t) => t.id === Number(id));
+  if (idx === -1) return null;
+  mockTachos[idx].nivel = Math.max(0, Math.min(100, Math.round(Number(nivel))));
+  return mockTachos[idx];
+}
+
 function initDB() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
   if (!fs.existsSync(DB_FILE)) {
-    fs.writeFileSync(DB_FILE, JSON.stringify(generarDatosIniciales(), null, 2), 'utf-8');
+    fs.writeFileSync(DB_FILE, JSON.stringify(generarBase43Tachos(), null, 2), 'utf-8');
   }
 }
 
-function getLocalTachos() {
+function getLocalFallbackTachos() {
   initDB();
   return JSON.parse(fs.readFileSync(DB_FILE, 'utf-8'));
 }
 
-function saveLocalTachos(tachos) {
+function saveLocalFallbackTachos(tachos) {
   initDB();
   fs.writeFileSync(DB_FILE, JSON.stringify(tachos, null, 2), 'utf-8');
 }
@@ -82,7 +185,6 @@ function normalizarTachoPB(record, index) {
   };
 }
 
-// Intenta leer de PocketBase (timeout 1.5s); si no responde, usa los datos locales sin romper la app
 async function getAllTachos() {
   try {
     const res = await fetch(
@@ -91,25 +193,39 @@ async function getAllTachos() {
     );
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    if (!data.items || data.items.length === 0) return getLocalTachos();
-    return data.items.map((item, idx) => normalizarTachoPB(item, idx)).sort((a, b) => a.id - b.id);
-  } catch {
-    return getLocalTachos();
+    const items = data.items || [];
+
+    estadoSistema.pbConectado = true;
+    estadoSistema.pbRegistros = items.length;
+    estadoSistema.pbError = null;
+
+    if (items.length === 0) return getLocalFallbackTachos();
+    return items.map((item, idx) => normalizarTachoPB(item, idx)).sort((a, b) => a.id - b.id);
+  } catch (err) {
+    estadoSistema.pbConectado = false;
+    estadoSistema.pbError = err.message;
+    return getLocalFallbackTachos();
   }
 }
 
-async function updateTachoNivel(id, nivel) {
+async function updateTachoNivel(id, nivel, esLecturaHardware = false, distanciaCm = null) {
   const nuevoNivel = Math.max(0, Math.min(100, Math.round(Number(nivel))));
 
-  // Actualizar respaldo local siempre
-  const locales = getLocalTachos();
+  if (esLecturaHardware) {
+    estadoSistema.ultimaLecturaESP32 = new Date().toISOString();
+    estadoSistema.ultimoTachoESP32 = Number(id);
+    estadoSistema.ultimaDistanciaCm = distanciaCm;
+  }
+
+  // Actualizar respaldo local
+  const locales = getLocalFallbackTachos();
   const idxLocal = locales.findIndex((t) => t.id === Number(id));
   if (idxLocal !== -1) {
     locales[idxLocal].nivel = nuevoNivel;
-    saveLocalTachos(locales);
+    saveLocalFallbackTachos(locales);
   }
 
-  // Intentar sincronizar también con PocketBase si está activo
+  // Sincronizar con PocketBase si está activo
   try {
     const tachos = await getAllTachos();
     const objetivo = tachos.find((t) => t.id === Number(id));
@@ -126,16 +242,25 @@ async function updateTachoNivel(id, nivel) {
       }
     }
   } catch {
-    // Si PocketBase está apagado, devuelve el local actualizado
+    // Fallback silencioso
   }
 
   return idxLocal !== -1 ? locales[idxLocal] : null;
 }
 
-async function resetTachosDemo() {
-  const inicial = generarDatosIniciales();
-  saveLocalTachos(inicial);
-  return inicial;
+function getEstadoSistema() {
+  return {
+    pbUrl: PB_URL,
+    ...estadoSistema
+  };
 }
 
-module.exports = { initDB, getAllTachos, updateTachoNivel, resetTachosDemo };
+module.exports = {
+  initDB,
+  getAllTachos,
+  updateTachoNivel,
+  getMockTachos,
+  updateMockTacho,
+  aplicarEscenarioMock,
+  getEstadoSistema
+};
