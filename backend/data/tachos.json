@@ -2,7 +2,7 @@
   {
     "id": 1,
     "color": "neutro",
-    "nivel": 85,
+    "nivel": 0,
     "aula": "Hall Izquierda",
     "pasillo": "Hall",
     "piso": "PB"
@@ -18,7 +18,7 @@
   {
     "id": 3,
     "color": "neutro",
-    "nivel": 92,
+    "nivel": 87,
     "aula": "Hall Derecha",
     "pasillo": "Hall",
     "piso": "PB"
