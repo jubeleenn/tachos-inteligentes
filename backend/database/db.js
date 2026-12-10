@@ -31,7 +31,7 @@ function generarBase43Tachos(nivelesPersonalizados = []) {
       tachos.push({
         id: idCounter,
         color: 'neutro',
-        nivel: nivelesPersonalizados[idCounter - 1] ?? 15,
+        nivel: nivelesPersonalizados[idCounter - 1] ?? 0,
         aula: sector,
         pasillo: 'Hall',
         piso
@@ -43,7 +43,7 @@ function generarBase43Tachos(nivelesPersonalizados = []) {
       tachos.push({
         id: idCounter,
         color: 'neutro',
-        nivel: nivelesPersonalizados[idCounter - 1] ?? 20,
+        nivel: nivelesPersonalizados[idCounter - 1] ?? 0,
         aula: 'Gimnasio Principal',
         pasillo: 'Gym',
         piso: 'PB'
@@ -55,7 +55,7 @@ function generarBase43Tachos(nivelesPersonalizados = []) {
       tachos.push({
         id: idCounter,
         color: peine.color,
-        nivel: nivelesPersonalizados[idCounter - 1] ?? 10,
+        nivel: nivelesPersonalizados[idCounter - 1] ?? 0,
         aula: `Pasillo ${peine.nombre}`,
         pasillo: peine.nombre,
         piso
@@ -66,7 +66,7 @@ function generarBase43Tachos(nivelesPersonalizados = []) {
         tachos.push({
           id: idCounter,
           color: peine.color,
-          nivel: nivelesPersonalizados[idCounter - 1] ?? 15,
+          nivel: nivelesPersonalizados[idCounter - 1] ?? 0,
           aula: `Aula ${pisoNum}${peine.prefijoAula}${numAula}`,
           pasillo: peine.nombre,
           piso
