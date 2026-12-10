@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EcoTacho | Monitoreo Real y Laboratorio de Pruebas</title>
+  <title>EcoTacho | Monitoreo Real y Simulación de Rutas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
@@ -15,16 +15,16 @@
       <div class="brand-mark">ET</div>
       <div>
         <h1>EcoTacho • Control de Recolección Escolar</h1>
-        <p id="subtituloModo">Modo Operación Real • Conectado a PocketBase y ESP32</p>
+        <p id="subtituloModo">Operación Real • Datos en vivo de PocketBase y ESP32</p>
       </div>
     </div>
 
     <div class="mode-switcher">
       <button class="mode-btn active" data-modo="real">
-        <span class="dot-live"></span> Operación Real (Sensores + BD)
+        <span class="dot-live"></span> Operación Real
       </button>
       <button class="mode-btn" data-modo="pruebas">
-        🧪 Laboratorio de Pruebas y Mocks
+        🎲 Modo Pruebas (Simulación)
       </button>
     </div>
 
@@ -37,66 +37,21 @@
   </header>
 
   <main class="dashboard">
-    <!-- BARRA EXCLUSIVA DEL MODO PRUEBAS (Oculta en Operación Real) -->
-    <section id="panelLaboratorio" class="lab-banner hidden">
-      <div class="lab-grid">
-        <!-- Diagnóstico en vivo del sistema -->
-        <div class="lab-box">
-          <div class="lab-box-header">
-            <strong>1. Estado de Conexiones (Sin usar terminal)</strong>
-            <button id="btnRefrescarEstado" class="btn-mini">Verificar ahora</button>
-          </div>
-          <div class="health-list">
-            <div class="health-row">
-              <span>Servidor Web & Algoritmo:</span>
-              <span class="status-pill ok">● Activo (:3000)</span>
-            </div>
-            <div class="health-row">
-              <span>Base de Datos PocketBase:</span>
-              <span id="statusPB" class="status-pill warn">Comprobando...</span>
-            </div>
-            <div class="health-row">
-              <span>Última señal ESP32 física:</span>
-              <span id="statusESP" class="status-pill muted">Esperando lectura...</span>
-            </div>
-          </div>
-        </div>
+    <!-- BARRA SIMPLE DE SIMULACIÓN (Visible solo en Modo Pruebas) -->
+    <section id="panelLaboratorio" class="sim-bar hidden">
+      <div class="sim-bar-info">
+        <strong>Simulación Aleatoria de Recorrido</strong>
+        <span>Genera tachos llenos al azar para comprobar cómo se calcula la ruta más corta sin tocar la base de datos real.</span>
+      </div>
 
-        <!-- Escenarios Mock prearmados -->
-        <div class="lab-box">
-          <div class="lab-box-header">
-            <strong>2. Escenarios Mock de Ruta Mínima</strong>
-            <span class="lab-tag">Aislado (no altera BD real)</span>
-          </div>
-          <div class="scenario-buttons">
-            <button class="btn-scenario active" data-escenario="mixto_default">Mixto Escolar</button>
-            <button class="btn-scenario" data-escenario="solo_peine3">Solo Peine 3</button>
-            <button class="btn-scenario" data-escenario="cruzado_pisos">Cruzado PB + 1P</button>
-            <button class="btn-scenario" data-escenario="hall_gym">Hall + Gym</button>
-            <button class="btn-scenario" data-escenario="aleatorio">Aleatorio</button>
-            <button class="btn-scenario" data-escenario="vacio">Todo Vacío</button>
-          </div>
-        </div>
-
-        <!-- Simulador de envío de hardware ESP32 -->
-        <div class="lab-box">
-          <div class="lab-box-header">
-            <strong>3. Simular Paquete de Sensor ESP32</strong>
-            <span class="lab-tag">POST /api/sensores/lectura</span>
-          </div>
-          <div class="esp-sim-form">
-            <div>
-              <label>Tacho # (1-43)</label>
-              <input type="number" id="simTachoId" min="1" max="43" value="3" />
-            </div>
-            <div>
-              <label>Distancia (cm)</label>
-              <input type="number" id="simDistanciaCm" min="0" max="60" value="8" />
-            </div>
-            <button id="btnSimularESP" class="btn btn-primary-solid">Enviar a Real</button>
-          </div>
-          <small id="simFeedback" class="sim-feedback">Prueba el endpoint real como si fuera la placa ESP32.</small>
-        </div>
+      <div class="sim-bar-actions">
+        <button id="btnSimularAleatorio" class="btn btn-primary-solid">
+          🎲 Llenar Tachos Aleatoriamente
+        </button>
+        <button id="btnVaciarTodosMock" class="btn btn-ghost">
+          Vaciar Todos (0%)
+        </button>
+        <span id="statusConexionCompacto" class="status-pill muted">Verificando hardware...</span>
       </div>
     </section>
 
@@ -108,9 +63,9 @@
         <small id="kpiTotal">PB: 0 alertas • 1P: 0 alertas</small>
       </div>
       <div class="kpi-card">
-        <span class="kpi-label">RECORRIDO MÍNIMO CALCULADO</span>
+        <span class="kpi-label">MEJOR CAMINO CALCULADO</span>
         <strong id="kpiDistancia" class="kpi-value text-primary">0 m</strong>
-        <small id="kpiComparativa">vs. ~420 m recorriendo todos los pasillos</small>
+        <small id="kpiComparativa">Ahorra 100% vs. revisar todo (~420m)</small>
       </div>
       <div class="kpi-card">
         <span class="kpi-label">SECTORES OMITIDOS</span>
@@ -182,18 +137,17 @@
           <div class="sensor-readout">
             <div>
               <span class="mini-label">OCUPACIÓN ACTUAL</span>
-              <strong id="selectedNivel" class="big-percent">85%</strong>
+              <strong id="selectedNivel" class="big-percent">0%</strong>
             </div>
             <div>
               <span class="mini-label">DISTANCIA TAPA</span>
-              <strong id="selectedDistancia" class="big-cm">9 cm</strong>
+              <strong id="selectedDistancia" class="big-cm">60 cm</strong>
             </div>
           </div>
 
-          <!-- Control manual visible SOLO en Laboratorio de Pruebas -->
           <div id="mockSliderBox" class="mock-control hidden">
-            <label for="sliderMockNivel">Ajustar nivel en este Mock:</label>
-            <input type="range" id="sliderMockNivel" min="0" max="100" value="85" />
+            <label for="sliderMockNivel">Ajustar este tacho manualmente:</label>
+            <input type="range" id="sliderMockNivel" min="0" max="100" value="0" />
           </div>
 
           <div id="realCalibrationBox" class="calibration-note">
@@ -208,10 +162,10 @@
 
         <div class="card route-card">
           <div class="card-title-row">
-            <h2 id="tituloRutaPiso">Recorrido • Planta Baja (PB)</h2>
+            <h2 id="tituloRutaPiso">Mejor Camino • Planta Baja (PB)</h2>
             <span class="badge-live">RUTA MÍNIMA</span>
           </div>
-          <p class="route-hint">Circulación por el Hall central hacia cada peine activo:</p>
+          <p class="route-hint">Orden óptimo pasando por el Hall hacia cada peine activo:</p>
           <ol id="listaParadas" class="route-steps"></ol>
         </div>
       </aside>

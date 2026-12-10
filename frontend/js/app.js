@@ -1,5 +1,5 @@
 const state = {
-  modo: 'real', // 'real' | 'pruebas'
+  modo: 'real',
   tachos: [],
   ruta: null,
   pisoActivo: 'PB',
@@ -32,32 +32,18 @@ async function recargarTodo() {
   });
 
   if (state.modo === 'pruebas') {
-    actualizarDiagnostico();
+    actualizarEstadoCompacto();
   }
 }
 
-async function actualizarDiagnostico() {
+async function actualizarEstadoCompacto() {
   try {
     const est = await API.obtenerEstadoSistema();
-    const pbEl = document.getElementById('statusPB');
-    const espEl = document.getElementById('statusESP');
-
-    if (est.pbConectado) {
-      pbEl.className = 'status-pill ok';
-      pbEl.textContent = `● Conectado (${est.pbRegistros} registros)`;
-    } else {
-      pbEl.className = 'status-pill warn';
-      pbEl.textContent = `● Desconectado (${est.pbError || 'sin respuesta'})`;
-    }
-
-    if (est.ultimaLecturaESP32) {
-      const hora = new Date(est.ultimaLecturaESP32).toLocaleTimeString();
-      espEl.className = 'status-pill ok';
-      espEl.textContent = `● Tacho #${est.ultimoTachoESP32} (${est.ultimaDistanciaCm}cm) a las ${hora}`;
-    } else {
-      espEl.className = 'status-pill muted';
-      espEl.textContent = 'Sin lecturas físicas aún';
-    }
+    const badge = document.getElementById('statusConexionCompacto');
+    const pbTxt = est.pbConectado ? `BD OK (${est.pbRegistros})` : 'BD local';
+    const espTxt = est.ultimaLecturaESP32 ? `ESP32 #${est.ultimoTachoESP32} OK` : 'Sin ESP32 aún';
+    badge.className = est.pbConectado ? 'status-pill ok' : 'status-pill muted';
+    badge.textContent = `${pbTxt} • ${espTxt}`;
   } catch {
     // Ignorar error transitorio
   }
@@ -67,7 +53,7 @@ function actualizarKPIs() {
   const alertasPB = state.tachos.filter((t) => t.piso === 'PB' && t.nivel >= 75).length;
   const alertas1P = state.tachos.filter((t) => t.piso === '1P' && t.nivel >= 75).length;
 
-  const recorridoTradicional = 420; // Distancia aproximada revisando todos los pasillos
+  const recorridoTradicional = 420;
   const ahorroPct = Math.max(0, Math.round((1 - state.ruta.distanciaTotalMetros / recorridoTradicional) * 100));
 
   document.getElementById('kpiPendientes').textContent = state.ruta.totalPendientes;
@@ -101,8 +87,8 @@ function actualizarListaRuta() {
 
   titulo.textContent =
     state.pisoActivo === 'PB'
-      ? 'Recorrido • Planta Baja (PB)'
-      : 'Recorrido • Primer Piso (1P)';
+      ? 'Mejor Camino • Planta Baja (PB)'
+      : 'Mejor Camino • Primer Piso (1P)';
 
   const paradasPiso = state.ruta.paradas.filter((p) => p.piso === state.pisoActivo);
 
@@ -162,7 +148,7 @@ function renderizarTablaBD() {
   });
 }
 
-function cambiarModo(nuevoModo) {
+async function cambiarModo(nuevoModo) {
   state.modo = nuevoModo;
   const esPruebas = nuevoModo === 'pruebas';
 
@@ -175,8 +161,12 @@ function cambiarModo(nuevoModo) {
   document.getElementById('realCalibrationBox').classList.toggle('hidden', esPruebas);
 
   document.getElementById('subtituloModo').textContent = esPruebas
-    ? 'Laboratorio de Pruebas • Escenarios Mock y Diagnóstico del Sistema'
-    : 'Modo Operación Real • Conectado a PocketBase y ESP32';
+    ? 'Modo Pruebas • Simulación aleatoria de tachos y cálculo del mejor camino'
+    : 'Operación Real • Datos en vivo de PocketBase y ESP32';
+
+  if (esPruebas) {
+    await API.cargarEscenarioMock('aleatorio');
+  }
 
   recargarTodo();
 }
@@ -184,6 +174,16 @@ function cambiarModo(nuevoModo) {
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.mode-btn').forEach((btn) => {
     btn.addEventListener('click', () => cambiarModo(btn.dataset.modo));
+  });
+
+  document.getElementById('btnSimularAleatorio').addEventListener('click', async () => {
+    await API.cargarEscenarioMock('aleatorio');
+    recargarTodo();
+  });
+
+  document.getElementById('btnVaciarTodosMock').addEventListener('click', async () => {
+    await API.cargarEscenarioMock('vacio');
+    recargarTodo();
   });
 
   document.querySelectorAll('.tab-btn').forEach((btn) => {
@@ -206,36 +206,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  document.querySelectorAll('.btn-scenario').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      document.querySelectorAll('.btn-scenario').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      await API.cargarEscenarioMock(btn.dataset.escenario);
-      recargarTodo();
-    });
-  });
-
   document.getElementById('sliderMockNivel').addEventListener('change', async (e) => {
     await API.actualizarNivelMock(state.seleccionadoId, e.target.value);
     recargarTodo();
   });
-
-  document.getElementById('btnSimularESP').addEventListener('click', async () => {
-    const id = document.getElementById('simTachoId').value;
-    const dist = document.getElementById('simDistanciaCm').value;
-    const resp = await API.simularLecturaESP32(id, dist);
-    const fb = document.getElementById('simFeedback');
-    if (resp.tacho) {
-      fb.style.color = '#34d399';
-      fb.textContent = `OK: Tacho #${id} actualizado a ${resp.tacho.nivel}% en Operación Real.`;
-      actualizarDiagnostico();
-    } else {
-      fb.style.color = '#f87171';
-      fb.textContent = `Error: ${resp.error || 'No se pudo procesar'}`;
-    }
-  });
-
-  document.getElementById('btnRefrescarEstado').addEventListener('click', actualizarDiagnostico);
 
   document.getElementById('btnVaciarTacho').addEventListener('click', async () => {
     await API.vaciarTacho(state.seleccionadoId, state.modo);

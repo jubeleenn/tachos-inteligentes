@@ -58,7 +58,7 @@
   {
     "id": 8,
     "color": "naranja",
-    "nivel": 81,
+    "nivel": 87,
     "aula": "Aula 013",
     "pasillo": "Peine 1",
     "piso": "PB"
@@ -66,7 +66,7 @@
   {
     "id": 9,
     "color": "naranja",
-    "nivel": 45,
+    "nivel": 87,
     "aula": "Aula 014",
     "pasillo": "Peine 1",
     "piso": "PB"
@@ -74,7 +74,7 @@
   {
     "id": 10,
     "color": "naranja",
-    "nivel": 95,
+    "nivel": 87,
     "aula": "Aula 015",
     "pasillo": "Peine 1",
     "piso": "PB"
@@ -82,7 +82,7 @@
   {
     "id": 11,
     "color": "verde",
-    "nivel": 10,
+    "nivel": 87,
     "aula": "Pasillo Peine 2",
     "pasillo": "Peine 2",
     "piso": "PB"
