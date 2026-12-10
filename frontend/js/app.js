@@ -27,6 +27,7 @@ async function recargarTodo() {
     onSelect: (id) => {
       state.seleccionadoId = id;
       recargarTodo();
+  setInterval(recargarTodo, 2000);
     }
   });
 }
@@ -100,6 +101,7 @@ function actualizarListaRuta() {
     li.addEventListener('click', () => {
       state.seleccionadoId = parada.id;
       recargarTodo();
+  setInterval(recargarTodo, 2000);
     });
 
     lista.appendChild(li);
@@ -140,6 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (primerTachoDelPiso) state.seleccionadoId = primerTachoDelPiso.id;
       sincronizarTabsPiso();
       recargarTodo();
+  setInterval(recargarTodo, 2000);
     });
   });
 
@@ -156,11 +159,13 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btnVaciarTacho').addEventListener('click', async () => {
     await API.vaciarTacho(state.seleccionadoId);
     recargarTodo();
+  setInterval(recargarTodo, 2000);
   });
 
   document.getElementById('btnReset').addEventListener('click', async () => {
     await API.restaurarDemo();
     recargarTodo();
+  setInterval(recargarTodo, 2000);
   });
 
   window.addEventListener('resize', () => {
@@ -168,4 +173,5 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   recargarTodo();
+  setInterval(recargarTodo, 2000);
 });

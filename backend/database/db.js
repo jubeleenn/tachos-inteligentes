@@ -1,124 +1,82 @@
-const fs = require('fs');
-const path = require('path');
+const PB_URL = process.env.PB_URL || 'http://10.56.2.41:8090';
 
-const DATA_DIR = path.join(__dirname, '..', 'data');
-const DB_FILE = path.join(DATA_DIR, 'tachos.json');
+// Adapta cada registro de PocketBase (tachos + expand.ubicacion) al formato de la app
+function normalizarTacho(record, index) {
+  const ubi = record.expand?.ubicacion || {};
 
-function generarDatosIniciales() {
-  const tachos = [];
-  let idCounter = 1;
+  // Detecta el número de tacho (1..43) ya sea por campo numérico o por orden
+  const num = Number(record.numero ?? record.num ?? record.tacho_id ?? index + 1);
 
-  const pisos = ['PB', '1P'];
-  const peines = [
-    { nombre: 'Peine 1', color: 'naranja', prefijoAula: 1 },
-    { nombre: 'Peine 2', color: 'verde', prefijoAula: 2 },
-    { nombre: 'Peine 3', color: 'amarillo', prefijoAula: 3 }
-  ];
+  const pasillo = ubi.pasillo || record.pasillo || 'Hall';
+  const colorPorPasillo = {
+    'Peine 1': 'naranja',
+    'Peine 2': 'verde',
+    'Peine 3': 'amarillo'
+  };
 
-  const nivelesDemo = [
-    85, 20, 92,
-    78,
-    88, 30, 15, 81, 45, 95,
-    10, 84, 40, 25, 90, 50,
-    60, 18, 86, 33, 79, 12,
-    25, 82, 30,
-    40, 89, 22, 65, 91, 14,
-    77, 35, 83, 19, 48, 27,
-    15, 55, 20, 94, 62, 80
-  ];
+  return {
+    pbId: record.id, // ID interno de 15 caracteres de PocketBase (necesario para PATCH)
+    id: num,
+    color: (record.color || ubi.color || colorPorPasillo[pasillo] || 'neutro').toLowerCase(),
+    nivel: Number(record.nivel ?? record.porcentaje ?? record.llenado ?? 0),
+    aula: ubi.aula || ubi.nombre || record.aula || `Tacho #${num}`,
+    pasillo,
+    piso: ubi.piso || record.piso || 'PB'
+  };
+}
 
-  const getNivel = (idx) => nivelesDemo[idx - 1] ?? 20;
+async function getAllTachos() {
+  const res = await fetch(
+    `${PB_URL}/api/collections/tachos/records?perPage=100&expand=ubicacion`
+  );
+  if (!res.ok) {
+    throw new Error(`Error consultando PocketBase (${res.status})`);
+  }
+  const data = await res.json();
+  const items = data.items || [];
+  return items
+    .map((item, idx) => normalizarTacho(item, idx))
+    .sort((a, b) => a.id - b.id);
+}
 
-  for (const piso of pisos) {
-    const pisoNum = piso === 'PB' ? '0' : '1';
+async function updateTachoNivel(id, nivel) {
+  const tachos = await getAllTachos();
+  const objetivo = tachos.find((t) => t.id === Number(id));
+  if (!objetivo) return null;
 
-    ['Hall Izquierda', 'Hall Centro', 'Hall Derecha'].forEach((sector) => {
-      tachos.push({
-        id: idCounter,
-        color: 'neutro',
-        nivel: getNivel(idCounter),
-        aula: sector,
-        pasillo: 'Hall',
-        piso
-      });
-      idCounter++;
-    });
+  const nuevoNivel = Math.max(0, Math.min(100, Math.round(Number(nivel))));
 
-    if (piso === 'PB') {
-      tachos.push({
-        id: idCounter,
-        color: 'neutro',
-        nivel: getNivel(idCounter),
-        aula: 'Gimnasio Principal',
-        pasillo: 'Gym',
-        piso: 'PB'
-      });
-      idCounter++;
+  const res = await fetch(
+    `${PB_URL}/api/collections/tachos/records/${objetivo.pbId}`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nivel: nuevoNivel })
     }
+  );
 
-    for (const peine of peines) {
-      tachos.push({
-        id: idCounter,
-        color: peine.color,
-        nivel: getNivel(idCounter),
-        aula: `Pasillo ${peine.nombre}`,
-        pasillo: peine.nombre,
-        piso
-      });
-      idCounter++;
-
-      for (let numAula = 1; numAula <= 5; numAula++) {
-        const codigoAula = `Aula ${pisoNum}${peine.prefijoAula}${numAula}`;
-        tachos.push({
-          id: idCounter,
-          color: peine.color,
-          nivel: getNivel(idCounter),
-          aula: codigoAula,
-          pasillo: peine.nombre,
-          piso
-        });
-        idCounter++;
-      }
-    }
+  if (!res.ok) {
+    throw new Error(`No se pudo actualizar el tacho en PocketBase (${res.status})`);
   }
 
-  return tachos;
+  const updated = await res.json();
+  return normalizarTacho(updated, objetivo.id - 1);
+}
+
+async function resetTachosDemo() {
+  const tachos = await getAllTachos();
+  for (const t of tachos) {
+    await fetch(`${PB_URL}/api/collections/tachos/records/${t.pbId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nivel: 0 })
+    });
+  }
+  return getAllTachos();
 }
 
 function initDB() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-  if (!fs.existsSync(DB_FILE)) {
-    const inicial = generarDatosIniciales();
-    fs.writeFileSync(DB_FILE, JSON.stringify(inicial, null, 2), 'utf-8');
-  }
-}
-
-function getAllTachos() {
-  initDB();
-  const raw = fs.readFileSync(DB_FILE, 'utf-8');
-  return JSON.parse(raw);
-}
-
-function saveAllTachos(tachos) {
-  fs.writeFileSync(DB_FILE, JSON.stringify(tachos, null, 2), 'utf-8');
-}
-
-function updateTachoNivel(id, nivel) {
-  const tachos = getAllTachos();
-  const index = tachos.findIndex((t) => t.id === Number(id));
-  if (index === -1) return null;
-
-  tachos[index].nivel = Math.max(0, Math.min(100, Math.round(Number(nivel))));
-  saveAllTachos(tachos);
-  return tachos[index];
-}
-
-function resetTachosDemo() {
-  const inicial = generarDatosIniciales();
-  saveAllTachos(inicial);
-  return inicial;
+  console.log(`Conectado a PocketBase en: ${PB_URL}`);
 }
 
 module.exports = {
