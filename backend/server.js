@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const { Bonjour } = require('bonjour-service');
 const { initDB } = require('./database/db');
 const tachosRoutes = require('./routes/tachosRoutes');
 
@@ -21,6 +22,13 @@ app.get(['/presentacion', '/presentacion.html'], (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`EcoTacho Escolar activo en: http://localhost:${PORT}`);
-  console.log(`Presentación disponible en: http://localhost:${PORT}/presentacion.html`);
+  const bonjour = new Bonjour();
+  bonjour.publish({
+    name: 'ecotacho',
+    type: 'http',
+    port: PORT,
+    host: 'ecotacho.local'
+  });
+  console.log(`EcoTacho activo en: http://localhost:${PORT}`);
+  console.log(`Anunciado en red local como: http://ecotacho.local:${PORT}`);
 });
